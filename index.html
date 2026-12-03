@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le piante che giudicano</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23dde9de%22/%3E%3Cpath%20d%3D%22M20%2038h24l-3%2018H23z%22%20fill%3D%22%23c8794a%22/%3E%3Cpath%20d%3D%22M32%2038C32%2024%2022%2018%2012%2020c0%2012%208%2018%2020%2018zM32%2038c0-16%2010-22%2020-20%200%2012-8%2020-20%2020z%22%20fill%3D%22%234f8a3c%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2246%22%20r%3D%221.8%22%20fill%3D%22%232b2208%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2246%22%20r%3D%221.8%22%20fill%3D%22%232b2208%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#dde9de">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/stile.css">
+<script src="js/avvio.js"></script>
+</head>
+<body>
+<header class="testata">
+  <svg class="ferro" id="ferro" aria-hidden="true"></svg>
+  <div class="dentro">
+    <div>
+      <h1>Le piante che giudicano</h1>
+      <p class="sotto">Un sito interattivo per conoscere ventisei piante da vaso, dieci subito e sedici da conquistare: specie vere, schede di coltivazione vere, caratteri decisamente inventati.</p>
+      <p class="avviso">Attenzione: è fatto apposta per essere un po' frustrante. Hanno sempre sete, si lamentano, ti scrivono e ti giudicano. Riuscirai a non farle morire tutte?</p>
+    </div>
+    <details class="come" id="come">
+      <summary><h2 id="come-titolo">Come si gioca</h2></summary>
+      <ul>
+        <li>Annaffia quando la barra diventa gialla o rossa. La fascia verde è la zona ideale di ogni specie.</li>
+        <li>Non esagerare: annaffiare una pianta già bagnata può farla annegare.</li>
+        <li>Se una pianta si secca o annega, va ripiantata. Se muoiono tutte, è game over.</li>
+        <li>Tocca una pianta, o il pulsante Scheda, per scoprire di cosa ha bisogno davvero.</li>
+        <li>Il telefono in basso a destra raccoglie i messaggi di chi si sente trascurato.</li>
+        <li>Scegli il tono delle piante: tranquillo, normale o pungente, con un umorismo nero e fuori luogo.</li>
+        <li>Il record conta i giorni di fila senza lutti, con tutte le tue piante vive. Ogni velocità ha il suo; se la cambi durante la serie, vale la più lenta usata.</li>
+        <li>Ogni annaffiatura costa 1 moneta, ripiantare ne costa 10. Le monete arrivano col passare dei giorni.</li>
+        <li>I punti crescono con le piante in equilibrio e si moltiplicano per la velocità: Lenta ×1,5, Normale ×1, Veloce ×0,5. Ogni 10 giorni senza lutti aggiungono il 10%, fino al doppio.</li>
+        <li>Ogni tanto due piante litigano o spettegolano (con Normale o Pungente, nella vista completa).</li>
+        <li>Nel Negozio puoi comprare con le monete sedici piante extra: più difficili o particolari, danno più punti.</li>
+        <li>La vista minimal mostra solo foto, barra dell'acqua e un tasto: annaffia, pota (✂) o riattiva (🚫).</li>
+        <li>Drena (15 monete) toglie acqua dal terriccio. Se è già a zero, secca la pianta del tutto.</li>
+        <li>Dopo 50 giorni una pianta va potata (3 monete), altrimenti rende metà dei punti.</li>
+        <li>Il divieto su ogni scheda blocca la pianta: non beve e non rende, e la serie di giorni resta ferma. La prima volta costa 20 monete.</li>
+        <li>Ogni giorno ci sono 5 missioni con punti, monete e frasi nuove. Nel Frasario le fai dire alle piante.</li>
+        <li>Con Personalizza metti occhiali, papillon, colore al vaso e, sotto Natale, le lucine.</li>
+        <li>Con Normale o Pungente puoi attivare anche "Senza filtri 18+": parolacce e doppi sensi, molto espliciti.</li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<div class="comandi">
+  <nav class="filtri" id="filtri" aria-label="Filtra per famiglia"></nav>
+  <div class="regia">
+    <span class="giorno" id="giorno">Giorno 1</span>
+    <button type="button" class="tasto-pausa" id="pausa" aria-pressed="false" aria-label="Metti in pausa" title="Metti in pausa">
+      <svg class="ico-pausa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+      <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>
+    </button>
+    <div class="ritmo" id="ritmo" role="group" aria-label="Velocità del tempo nella serra">
+      <button type="button" data-ritmo="lenta">Lenta</button><button type="button" data-ritmo="normale">Normale</button><button type="button" data-ritmo="veloce">Veloce</button>
+    </div>
+    <div class="ritmo" id="stili" role="group" aria-label="Stile dei disegni"><button type="button" data-stile="disegno">Disegno</button><button type="button" data-stile="pixel">Pixel</button><button type="button" data-stile="acquerello">Acquerello</button></div>
+    <button type="button" class="ricomincia" id="ricomincia">Ricomincia</button>
+    <div class="tono">
+      <span id="tono-etichetta">Tono delle piante</span>
+      <div class="ritmo" id="tono" role="group" aria-labelledby="tono-etichetta">
+        <button type="button" data-tono="tranquillo" title="Più rilassate e gentili">Tranquillo</button><button type="button" data-tono="normale" title="Ironiche e giudicanti">Normale</button><button type="button" data-tono="pungente" title="Umorismo nero e fuori luogo">Pungente</button>
+      </div>
+      <button type="button" class="pill-18" id="esplicito" aria-pressed="false">Senza filtri 18+</button>
+    </div>
+  </div>
+</div>
+<div class="barra-gioco">
+  <button type="button" id="minimale" aria-pressed="false">Vista minimal</button>
+  <button type="button" id="missioni-apri" aria-haspopup="dialog">Missioni</button>
+  <button type="button" id="frasario-apri" aria-haspopup="dialog">Frasario</button>
+  <button type="button" id="trofei-apri" aria-haspopup="dialog">Trofei</button>
+  <button type="button" id="negozio-apri" aria-haspopup="dialog">Negozio</button>
+  <button type="button" id="classifica-apri" aria-haspopup="dialog">Record personali</button>
+  <p class="primato" id="borsa"></p>
+  <p class="primato" id="primato"></p>
+</div>
+<div class="minima" id="minima" aria-label="Serra in vista minimal"></div>
+<div class="premio" id="premio" role="status" hidden></div>
+<p class="nascosto" id="annuncio" aria-live="polite"></p>
+<main class="scaffale" id="scaffale" aria-label="Scaffale della serra"></main>
+
+<footer><p>Le illustrazioni delle piante sono state create con l'intelligenza artificiale. Le schede di coltivazione sono indicazioni generali; i caratteri delle piante sono inventati. Disegni: creati con l'IA (Claude, Anthropic) e rielaborati per questo progetto. Font: Figtree e Young Serif, da Google Fonts (licenza OFL).</p></footer>
+
+<dialog id="scheda" aria-labelledby="scheda-nome"></dialog>
+<dialog id="trofei" class="fine" aria-labelledby="trofei-titolo">
+  <h2 id="trofei-titolo">Trofei</h2>
+  <p class="fine-sotto" id="trofei-conta"></p>
+  <p id="trofei-record"></p>
+  <ul class="trofei-lista" id="trofei-lista"></ul>
+  <div class="fine-azioni"><button type="button" id="trofei-chiudi" class="annaffia">Chiudi</button></div>
+</dialog>
+<dialog id="missioni" class="fine" aria-labelledby="missioni-titolo">
+  <h2 id="missioni-titolo">Missioni di oggi</h2>
+  <p class="fine-sotto" id="missioni-nota"></p>
+  <ul class="trofei-lista" id="missioni-lista"></ul>
+  <div class="fine-azioni"><button type="button" id="missioni-chiudi" class="annaffia">Chiudi</button></div>
+</dialog>
+<dialog id="frasario" class="fine" aria-labelledby="frasario-titolo">
+  <h2 id="frasario-titolo">Frasario</h2>
+  <p class="fine-sotto" id="frasario-conta"></p>
+  <p id="frasario-nota"></p>
+  <ul class="trofei-lista" id="frasario-lista"></ul>
+  <div class="fine-azioni"><button type="button" id="frasario-chiudi" class="annaffia">Chiudi</button></div>
+</dialog>
+<dialog id="stile" class="fine" aria-labelledby="stile-titolo">
+  <h2 id="stile-titolo">Personalizza</h2>
+  <div class="vetro"></div>
+  <p class="fine-sotto" id="stile-monete"></p>
+  <div id="stile-scelte"></div>
+  <div class="fine-azioni"><button type="button" id="stile-chiudi" class="annaffia">Chiudi</button></div>
+</dialog>
+<dialog id="negozio" class="fine" aria-labelledby="negozio-titolo">
+  <h2 id="negozio-titolo">Negozio</h2>
+  <p class="fine-sotto" id="negozio-monete"></p>
+  <p>Le piante comprate valgono per la partita in corso. Rendono più punti, ma se muoiono interrompono la serie.</p>
+  <ul class="trofei-lista" id="negozio-lista"></ul>
+  <div class="fine-azioni"><button type="button" id="negozio-chiudi" class="annaffia">Chiudi</button></div>
+</dialog>
+<dialog id="classifica" class="fine" aria-labelledby="classifica-titolo">
+  <h2 id="classifica-titolo">Record personali</h2>
+  <p class="fine-sotto">Le tue migliori partite</p>
+  <p id="classifica-totale"></p>
+  <ol class="trofei-lista" id="classifica-lista"></ol>
+  <div class="fine-azioni"><button type="button" id="classifica-chiudi" class="annaffia">Chiudi</button></div>
+</dialog>
+<dialog id="avviso18" class="fine" aria-labelledby="avviso18-titolo">
+  <h2 id="avviso18-titolo">Contenuti molto espliciti</h2>
+  <p>Con "Senza filtri" le piante usano parolacce, insulti volgari e doppi sensi a sfondo sessuale. È pensato solo per persone maggiorenni.</p>
+  <p>Si aggiunge al tono Normale o Pungente e puoi spegnerlo quando vuoi.</p>
+  <div class="fine-azioni"><button type="button" id="avviso18-si" class="annaffia">Ho almeno 18 anni, attiva</button><button type="button" id="avviso18-no" class="scheda-btn">Annulla</button></div>
+</dialog>
+<dialog id="fine" class="fine" aria-labelledby="fine-titolo">
+  <div class="fine-vasi" aria-hidden="true"></div>
+  <h2 id="fine-titolo">Game over</h2>
+  <p class="fine-sotto">La serra è vuota.</p>
+  <p id="fine-testo"></p>
+  <div class="fine-azioni"><button type="button" id="fine-ricomincia" class="annaffia">Ricomincia da capo</button><button type="button" id="fine-guarda" class="scheda-btn">Guarda la serra</button></div>
+</dialog>
+
+<button class="tel-fab" id="tel-apri" type="button" aria-expanded="false" aria-controls="telefono">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <span>Telefono</span><span class="tel-badge" id="tel-badge" hidden>0</span>
+</button>
+<div class="tel-banner" id="tel-banner" role="status" hidden></div>
+<section class="telefono" id="telefono" aria-label="Telefono: messaggi dalla serra" data-aperto="false">
+  <div class="schermo">
+    <div class="isola" aria-hidden="true"></div>
+    <div class="status" aria-hidden="true"><span id="tel-ora">9:41</span><span class="icone"><i class="rete"><b></b><b></b><b></b><b></b></i><i class="batt"></i></span></div>
+    <div class="tel-testa">
+      <h2>Messaggi</h2>
+      <div class="tel-azioni">
+        <button type="button" id="tel-dnd" class="pill" aria-pressed="false">Non disturbare</button>
+        <button type="button" id="tel-letti" class="pill">Svuota</button>
+        <button type="button" id="tel-chiudi" class="pill">Chiudi</button>
+      </div>
+    </div>
+    <ol class="tel-lista" id="tel-lista"></ol>
+    <div class="home" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script src="js/piante.js"></script>
+<script src="js/frasi-base.js"></script>
+<script src="js/immagini.js"></script>
+<script src="js/accessori.js"></script>
+<script src="js/frasi-sbloccabili.js"></script>
+<script src="js/stato.js"></script>
+<script src="js/trofei.js"></script>
+<script src="js/interfaccia.js"></script>
+<script src="js/gioco.js"></script>
+<script src="js/frasi-telefono.js"></script>
+<script src="js/frasi-extra.js"></script>
+<script src="js/telefono-e-controlli.js"></script>
+<script src="js/missioni.js"></script>
+<script src="js/frasario-e-stile.js"></script>
+<script src="js/azioni.js"></script>
+<script src="js/inizio.js"></script>
+
+</body>
+</html>
