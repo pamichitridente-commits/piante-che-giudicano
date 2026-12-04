@@ -71,7 +71,7 @@ tel.banner.addEventListener("click", () => telefono(true));
 tel.dnd.addEventListener("click", () => { S.dnd = !S.dnd; if (S.dnd) nascondiBanner(); disegnaTel(); salva(); });
 tel.letti.addEventListener("click", () => { S.notifiche = []; S.nonLette = 0; disegnaTel(); salva(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && telAperto && !dlgAperto()) telefono(false); });
-const dlgAperto = () => ["scheda","avviso18","trofei","classifica","negozio","missioni","frasario","stile"].some(i => document.getElementById(i).open);
+const dlgAperto = () => ["come","scheda","avviso18","trofei","classifica","negozio","missioni","frasario","stile"].some(i => document.getElementById(i).open);
 const orologio = () => { const d = new Date(); tel.ora.textContent = d.getHours() + ":" + due(d.getMinutes()); };
 orologio(); setInterval(orologio, 15000);
 
@@ -146,6 +146,15 @@ function mostraRitmo(){
   aggiornaGiorno();
 }
 const tono = document.getElementById("tono");
+const dlgCome = document.getElementById("come");
+document.getElementById("come-apri").addEventListener("click", () => { dlgCome.showModal(); dlgCome.scrollTop = 0; });
+document.getElementById("come-chiudi").addEventListener("click", () => dlgCome.close());
+/* un clic sullo sfondo scuro, fuori dal riquadro, chiude qualunque finestra */
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => {
+  if (e.target !== d) return;
+  const r = d.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+}));
 const tasto18 = document.getElementById("esplicito"), avviso18 = document.getElementById("avviso18");
 const mostraTono = () => {
   tono.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tono === (S.tono || "normale")));

@@ -20,29 +20,7 @@
       <p class="sotto">Un sito interattivo per conoscere ventisei piante da vaso, dieci subito e sedici da conquistare: specie vere, schede di coltivazione vere, caratteri decisamente inventati.</p>
       <p class="avviso">Attenzione: è fatto apposta per essere un po' frustrante. Hanno sempre sete, si lamentano, ti scrivono e ti giudicano. Riuscirai a non farle morire tutte?</p>
     </div>
-    <details class="come" id="come">
-      <summary><h2 id="come-titolo">Come si gioca</h2></summary>
-      <ul>
-        <li>Annaffia quando la barra diventa gialla o rossa. La fascia verde è la zona ideale di ogni specie.</li>
-        <li>Non esagerare: annaffiare una pianta già bagnata può farla annegare.</li>
-        <li>Se una pianta si secca o annega, va ripiantata. Se muoiono tutte, è game over.</li>
-        <li>Tocca una pianta, o il pulsante Scheda, per scoprire di cosa ha bisogno davvero.</li>
-        <li>Il telefono in basso a destra raccoglie i messaggi di chi si sente trascurato.</li>
-        <li>Scegli il tono delle piante: tranquillo, normale o pungente, con un umorismo nero e fuori luogo.</li>
-        <li>Il record conta i giorni di fila senza lutti, con tutte le tue piante vive. Ogni velocità ha il suo; se la cambi durante la serie, vale la più lenta usata.</li>
-        <li>Ogni annaffiatura costa 1 moneta, ripiantare ne costa 10. Le monete arrivano col passare dei giorni.</li>
-        <li>I punti crescono con le piante in equilibrio e si moltiplicano per la velocità: Lenta ×1,5, Normale ×1, Veloce ×0,5. Ogni 10 giorni senza lutti aggiungono il 10%, fino al doppio.</li>
-        <li>Ogni tanto due piante litigano o spettegolano (con Normale o Pungente, nella vista completa).</li>
-        <li>Nel Negozio puoi comprare con le monete sedici piante extra: più difficili o particolari, danno più punti.</li>
-        <li>La vista minimal mostra solo foto, barra dell'acqua e un tasto: annaffia, pota (✂) o riattiva (🚫).</li>
-        <li>Drena (15 monete) toglie acqua dal terriccio. Se è già a zero, secca la pianta del tutto.</li>
-        <li>Dopo 50 giorni una pianta va potata (3 monete), altrimenti rende metà dei punti.</li>
-        <li>Il divieto su ogni scheda blocca la pianta: non beve e non rende, e la serie di giorni resta ferma. La prima volta costa 20 monete.</li>
-        <li>Ogni giorno ci sono 5 missioni con punti, monete e frasi nuove. Nel Frasario le fai dire alle piante.</li>
-        <li>Con Personalizza metti occhiali, papillon, colore al vaso e, sotto Natale, le lucine.</li>
-        <li>Con Normale o Pungente puoi attivare anche "Senza filtri 18+": parolacce e doppi sensi, molto espliciti.</li>
-      </ul>
-    </details>
+    <button type="button" id="come-apri" class="regole-apri" aria-haspopup="dialog">Come si gioca <span>Leggi le regole</span></button>
   </div>
 </header>
 
@@ -85,6 +63,30 @@
 
 <footer><p>Le illustrazioni delle piante sono state create con l'intelligenza artificiale. Le schede di coltivazione sono indicazioni generali; i caratteri delle piante sono inventati. Disegni: creati con l'IA (Claude, Anthropic) e rielaborati per questo progetto. Font: Figtree e Young Serif, da Google Fonts (licenza OFL).</p></footer>
 
+<dialog id="come" aria-labelledby="come-titolo">
+  <h2 id="come-titolo">Come si gioca</h2>
+  <ul class="regole">
+        <li>Annaffia quando la barra diventa gialla o rossa. La fascia verde è la zona ideale di ogni specie.</li>
+        <li>Non esagerare: annaffiare una pianta già bagnata può farla annegare.</li>
+        <li>Se una pianta si secca o annega, va ripiantata. Se muoiono tutte, è game over.</li>
+        <li>Tocca una pianta, o il pulsante Scheda, per scoprire di cosa ha bisogno davvero.</li>
+        <li>Il telefono in basso a destra raccoglie i messaggi di chi si sente trascurato.</li>
+        <li>Scegli il tono delle piante: tranquillo, normale o pungente, con un umorismo nero e fuori luogo.</li>
+        <li>Il record conta i giorni di fila senza lutti, con tutte le tue piante vive. Ogni velocità ha il suo; se la cambi durante la serie, vale la più lenta usata.</li>
+        <li>Ogni annaffiatura costa 1 moneta, ripiantare ne costa 10. Le monete arrivano col passare dei giorni.</li>
+        <li>I punti crescono con le piante in equilibrio e si moltiplicano per la velocità: Lenta ×1,5, Normale ×1, Veloce ×0,5. Ogni 10 giorni senza lutti aggiungono il 10%, fino al doppio.</li>
+        <li>Ogni tanto due piante litigano o spettegolano (con Normale o Pungente, nella vista completa).</li>
+        <li>Nel Negozio puoi comprare con le monete sedici piante extra: più difficili o particolari, danno più punti.</li>
+        <li>La vista minimal mostra solo foto, barra dell'acqua e un tasto: annaffia, pota (✂) o riattiva (🚫).</li>
+        <li>Drena (15 monete) toglie acqua dal terriccio. Se è già a zero, secca la pianta del tutto.</li>
+        <li>Dopo 50 giorni una pianta va potata (3 monete), altrimenti rende metà dei punti.</li>
+        <li>Il divieto su ogni scheda blocca la pianta: non beve e non rende, e la serie di giorni resta ferma. La prima volta costa 20 monete.</li>
+        <li>Ogni giorno ci sono 5 missioni con punti, monete e frasi nuove. Nel Frasario le fai dire alle piante.</li>
+        <li>Con Personalizza metti occhiali, papillon, colore al vaso e, sotto Natale, le lucine.</li>
+        <li>Con Normale o Pungente puoi attivare anche "Senza filtri 18+": parolacce e doppi sensi, molto espliciti.</li>
+      </ul>
+  <div class="fine-azioni"><button type="button" id="come-chiudi" class="annaffia">Ho capito</button></div>
+</dialog>
 <dialog id="scheda" aria-labelledby="scheda-nome"></dialog>
 <dialog id="trofei" class="fine" aria-labelledby="trofei-titolo">
   <h2 id="trofei-titolo">Trofei</h2>

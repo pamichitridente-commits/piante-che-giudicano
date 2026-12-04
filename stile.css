@@ -420,3 +420,11 @@ button,summary,.vetro[data-apri]{touch-action:manipulation;-webkit-tap-highlight
 #stili{grid-column:1/-1;flex:none}
 @media (hover:hover){button:not(:disabled):hover,summary:hover,.pill-18:hover{filter:brightness(.94);transform:translateY(-1px)}a:hover{text-decoration:underline}}
 button,summary{transition:filter .15s,transform .15s}
+button.regole-apri{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;max-width:520px;min-height:56px;padding:12px 20px;border:0;border-radius:16px;background:#2f6b3f;color:#fff;font:600 19px/1.2 Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+button.regole-apri span{font-weight:500;font-size:16px;opacity:.9}
+button.regole-apri span::after{content:" ›"}
+@media(hover:hover){button.regole-apri:hover{background:#265a34}}
+#come{max-width:min(640px,94vw);padding:26px clamp(18px,4vw,34px) 24px}
+#come h2{font:400 clamp(26px,5vw,32px)/1.1 "Young Serif",Georgia,serif;margin:0 0 14px}
+#come .regole{margin:0 0 20px;padding-left:20px;display:grid;gap:8px;font-size:16px;line-height:1.5}
+#come .regole li::marker{color:#4f8a3c}
