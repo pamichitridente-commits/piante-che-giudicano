@@ -1,19 +1,147 @@
 /* ---------- accessori: disegni e colore dei vasi ---------- */
 const GEO = {"felce-boston":[155,262,205,262,118,242,214,304],"capelvenere":[155,262,205,262,120,240,218,304],"echinocactus":[155,262,205,262,118,242,214,304],"opuntia":[155,262,205,262,118,242,214,304],"ficus-lyrata":[155,262,205,262,120,240,218,304],"ficus-elastica":[155,262,205,262,120,240,218,304],"phalaenopsis":[155,268,205,268,142,218,233,309],"basilico":[155,262,205,262,118,242,214,304],"pilea":[155,262,205,262,120,240,218,304],"calathea":[155,262,205,262,120,240,218,304],"venere":[155,262,205,262,118,242,214,304],"sansevieria":[155,262,205,262,118,242,214,304],"bonsai":[155,273,205,273,119,241,245,309],"aloe":[155,262,205,262,118,242,214,304],"mimosa":[155,262,205,262,118,242,214,304],"monstera":[155,262,205,262,118,242,214,304],"orchidea-nera":[155,264,205,264,135,225,213,306],"pothos":[155,262,205,262,118,242,214,304],"poinsettia":[155,262,205,262,118,242,214,304],"lavanda":[155,262,205,262,120,240,218,304],"peperoncino":[155,256,205,256,118,242,214,298],"nepenthes":[155,262,205,262,120,240,218,304],"lithops":[155,266,205,266,128,232,231,308],"girasole":[155,262,205,262,118,242,214,304],"edera":[155,262,205,262,118,242,214,304],"quadrifoglio":[155,238,205,238,104,256,297,280]};         /* [occhio sx x, y, occhio dx x, y, lucine x1, x2, y, y del papillon] */
+/* ---------- accessori: vasi a fantasia, cappelli, oggetti delle feste ---------- */
 const COLORI_VASO = {blu:["Blu","#4a72c4"], rosa:["Rosa","#d95a96"], giallo:["Giallo","#e8c23c"], viola:["Viola","#8b66c2"], acqua:["Verde acqua","#3fa59a"], nero:["Nero","#4a4a52"], bianco:["Bianco","#e6e1d6"]};
-const ACCESSORI = {
-  occhiali:{titolo:"Occhiali", voci:{tondi:["Tondi",25], sole:["Da sole",40], cuori:["A cuore",40]}},
-  vaso:{titolo:"Colore del vaso", voci:Object.fromEntries(Object.entries(COLORI_VASO).map(([k, v]) => [k, [v[0], 20]]))},
-  collo:{titolo:"Al collo", voci:{papillon:["Papillon",30]}},
-  lucine:{titolo:"Lucine di Natale", voci:{natale:["Lucine",50]}}
+
+/* ---- le feste: quando i loro oggetti si vedono in gioco ---- */
+function pasqua(anno){
+  const a = anno % 19, b = Math.floor(anno / 100), c = anno % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mese = Math.floor((h + l - 7 * m + 114) / 31), giorno = (h + l - 7 * m + 114) % 31 + 1;
+  return new Date(anno, mese - 1, giorno);
+}
+const giorniPrima = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+/* per provare le feste fuori stagione: aggiungi ?data=2026-10-31 all'indirizzo */
+const oggi = () => { try { const m = /[?&]data=(\d{4})-(\d\d)-(\d\d)/.exec(location.search); if (m) return new Date(+m[1], m[2] - 1, +m[3]); } catch (e) {} return new Date(); };
+const FESTE = {
+  natale:{nome:"Natale", ico:"🎄", periodo:anno => [new Date(anno, 10, 25), new Date(anno + 1, 0, 6)], anche:anno => [new Date(anno - 1, 10, 25), new Date(anno, 0, 6)]},
+  halloween:{nome:"Halloween", ico:"🎃", periodo:anno => [new Date(anno, 9, 15), new Date(anno, 10, 2)]},
+  carnevale:{nome:"Carnevale", ico:"🎭", periodo:anno => [giorniPrima(pasqua(anno), -68), giorniPrima(pasqua(anno), -47)]},
+  pasqua:{nome:"Pasqua", ico:"🐣", periodo:anno => [giorniPrima(pasqua(anno), -14), giorniPrima(pasqua(anno), 1)]},
+  sanvalentino:{nome:"San Valentino", ico:"💘", periodo:anno => [new Date(anno, 1, 7), new Date(anno, 1, 14)]}
 };
-/* le lucine si vedono dal 25 novembre al 6 gennaio */
-const natale = (d = new Date()) => (d.getMonth() === 10 && d.getDate() >= 25) || d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
-function addobbi(id, a){
+function inFesta(k, d = oggi()){
+  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), F = FESTE[k];
+  return [F.periodo(d.getFullYear()), (F.anche || F.periodo)(d.getFullYear())].some(([a, b]) => t >= a.getTime() && t <= b.getTime());
+}
+const festeAttive = () => Object.keys(FESTE).filter(k => inFesta(k));
+const natale = (d) => inFesta("natale", d);
+function quandoFesta(k){
+  const d = oggi(), anno = d.getFullYear(), t = new Date(anno, d.getMonth(), d.getDate()).getTime();
+  let [a, b] = FESTE[k].periodo(anno);
+  if (b.getTime() < t) [a, b] = FESTE[k].periodo(anno + 1);
+  const f = x => x.toLocaleDateString("it-IT", {day:"numeric", month:"long"});
+  return `dal ${f(a)} al ${f(b)}`;
+}
+
+/* ---- fantasie del vaso: base = colore di partenza, vec = tessera vettoriale, px = tessera a pixel ---- */
+const TESS = (i, w, h, corpo, extra = "") => `<pattern id="${i}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"${extra}>${corpo}</pattern>`;
+const FANTASIE = {
+  pois:{nome:"A pois", base:"bianco", vec:i => TESS(i, 26, 26, '<circle cx="7" cy="7" r="4.6" fill="#d95a96"/><circle cx="20" cy="20" r="4.6" fill="#d95a96"/>'),
+    px:{r:[".xx....","xxxx...",".xx....",".......","....xx.","...xxxx","....xx."], c:{x:"#d95a96"}}},
+  righe:{nome:"A righe", base:"blu", vec:i => TESS(i, 20, 16, '<rect y="9" width="20" height="5" fill="#f6f2e8"/>'),
+    px:{r:["....","....","....","xxxx","xxxx","...."], c:{x:"#f6f2e8"}}},
+  scacchi:{nome:"A scacchi", base:"nero", vec:i => TESS(i, 24, 24, '<rect width="12" height="12" fill="#f2efe6"/><rect x="12" y="12" width="12" height="12" fill="#f2efe6"/>'),
+    px:{r:["xxx...","xxx...","xxx...","...xxx","...xxx","...xxx"], c:{x:"#f2efe6"}}},
+  oblique:{nome:"Righe oblique", base:"giallo", vec:i => TESS(i, 16, 16, '<rect width="6" height="16" fill="#c8791f"/>', ' patternTransform="rotate(45)"'),
+    px:{r:["xx....",".xx...","..xx..","...xx.","....xx","x....x"], c:{x:"#c8791f"}}},
+  cuori:{nome:"A cuori", base:"bianco", vec:i => TESS(i, 28, 26, '<path d="M14 21C5 14 7 6 14 10C21 6 23 14 14 21Z" fill="#d93a4a"/>'),
+    px:{r:[".x.x....","xxxxx...","xxxxx...",".xxx....","..x.....","........","........"], c:{x:"#d93a4a"}}},
+  stelle:{nome:"A stelle", base:"viola", vec:i => TESS(i, 30, 30, '<polygon points="15,6 17.6,12 24,12.5 19,17 20.5,23.5 15,20 9.5,23.5 11,17 6,12.5 12.4,12" fill="#ffd21f"/>'),
+    px:{r:["..x.....",".xxx....","..x.....","........","....x...","...xxx..","....x...","........"], c:{x:"#ffd21f"}}},
+  onde:{nome:"A onde", base:"acqua", vec:i => TESS(i, 30, 16, '<path d="M0 9Q7.5 1 15 9T30 9" fill="none" stroke="#f6f2e8" stroke-width="2.6"/>'),
+    px:{r:["xx....","..xx..","....xx","..xx..","......","......"], c:{x:"#f6f2e8"}}},
+  fiori:{nome:"A fiori", base:"bianco", vec:i => TESS(i, 34, 34, [0, 1, 2, 3, 4].map(k => `<circle cx="${(17 + 5.6 * Math.cos(k * 1.2566 - 1.57)).toFixed(1)}" cy="${(17 + 5.6 * Math.sin(k * 1.2566 - 1.57)).toFixed(1)}" r="4" fill="#e8789f"/>`).join("") + '<circle cx="17" cy="17" r="3" fill="#ffd21f"/>'),
+    px:{r:[".x.....","xyx....",".x.....","........","....x...","...xyx..","....x...","........"], c:{x:"#e8789f", y:"#ffd21f"}}},
+  rombi:{nome:"A rombi", base:"nero", vec:i => TESS(i, 22, 22, '<path d="M11 4L18 11L11 18L4 11Z" fill="#ffd21f"/>'),
+    px:{r:["...x....","..xxx...",".xxxxx..","..xxx...","...x....","........","........","........"], c:{x:"#ffd21f"}}},
+  coriandoli:{nome:"Coriandoli", base:"bianco", vec:i => TESS(i, 40, 40, '<rect x="5" y="6" width="9" height="4" rx="1" fill="#d95a96" transform="rotate(30 9 8)"/><circle cx="27" cy="9" r="3" fill="#3a86d1"/><rect x="29" y="24" width="9" height="4" rx="1" fill="#f2b705" transform="rotate(-25 33 26)"/><circle cx="10" cy="29" r="3" fill="#3aa05a"/><rect x="18" y="17" width="8" height="3.6" rx="1" fill="#8b4fc2" transform="rotate(70 22 19)"/>'),
+    px:{r:["x...y.....","..........",".....z....","w.........","......x...","..y.......","..........","...w...z.."], c:{x:"#d95a96", y:"#3a86d1", z:"#f2b705", w:"#3aa05a"}}}
+};
+const baseVaso = s => FANTASIE[s] ? FANTASIE[s].base : s;
+const coloreVaso = s => { const b = baseVaso(s); return b && COLORI_VASO[b] ? COLORI_VASO[b][1] : null; };
+
+const ACCESSORI = {
+  vaso:{titolo:"Vaso", voci:{...Object.fromEntries(Object.entries(FANTASIE).map(([k, v]) => [k, [v.nome, 30, {sez:"Fantasie"}]])), ...Object.fromEntries(Object.entries(COLORI_VASO).map(([k, v]) => [k, [v[0], 20, {sez:"Tinta unita"}]]))}},
+  cappello:{titolo:"Cappelli", voci:{cilindro:["Cilindro",40], corona:["Corona",60], festa:["Cappellino da festa",30], babbo:["Berretto di Natale",35,{festa:"natale"}], strega:["Cappello da strega",35,{festa:"halloween"}], giullare:["Cappello da giullare",35,{festa:"carnevale"}], coniglio:["Orecchie da coniglio",35,{festa:"pasqua"}]}},
+  occhiali:{titolo:"Occhiali", voci:{tondi:["Tondi",25], sole:["Da sole",40], cuori:["A cuore",40]}},
+  viso:{titolo:"Sul viso", voci:{baffi:["Baffi",25], naso:["Naso da clown",25], maschera:["Maschera",45,{festa:"carnevale"}], dentini:["Dentini da vampiro",30,{festa:"halloween"}]}},
+  collo:{titolo:"Al collo", voci:{papillon:["Papillon",30], cravatta:["Cravatta",30], sciarpa:["Sciarpa",35], collana:["Collana di fiori",35]}},
+  pianta:{titolo:"Sulla pianta", voci:{lucine:["Lucine",50,{festa:"natale"}], palline:["Palline",40,{festa:"natale"}], ragnatela:["Ragnatela",35,{festa:"halloween"}], coriandoli:["Coriandoli",35,{festa:"carnevale"}], uova:["Uova appese",40,{festa:"pasqua"}], cuoricini:["Cuoricini",35,{festa:"sanvalentino"}]}},
+  piedi:{titolo:"Accanto al vaso", voci:{zucca:["Zucca",45,{festa:"halloween"}], fantasma:["Fantasmino",40,{festa:"halloween"}], regalo:["Pacco regalo",40,{festa:"natale"}], cestino:["Cestino di uova",40,{festa:"pasqua"}], palloncino:["Palloncino",30]}},
+  lucine:{titolo:"Lucine sul vaso", voci:{natale:["Lucine",50,{festa:"natale"}]}}
+};
+const festaDi = (tipo, v) => { const x = ACCESSORI[tipo] && ACCESSORI[tipo].voci[v]; return x && x[2] && x[2].festa; };
+/* un oggetto si vede se non è di una festa, se la festa è in corso, o se lo si sta provando */
+const vedi = (a, tipo) => { const v = tipo === "lucine" ? (a.lucine ? "natale" : null) : a[tipo]; if (!v) return null; const f = festaDi(tipo, v); return !f || a._tutti || inFesta(f) ? v : null; };
+
+/* ---- disegno degli oggetti: coordinate locali, occhi in (±25, 0), bocca a +22 ---- */
+const INKO = "#2a1a10", TR = (extra = "") => `stroke="${INKO}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"${extra}`;
+const cuoreD = (k = 1) => `M0 ${5 * k}C${-9 * k} ${-2 * k} ${-8 * k} ${-10 * k} 0 ${-5 * k}C${8 * k} ${-10 * k} ${9 * k} ${-2 * k} 0 ${5 * k}Z`;
+const lampade = (punti, uno = 0) => punti.map(([x, y], i) => { const c = ["#ff4136","#ffd21f","#2ecc71","#3aa0ff","#ff6fd0"][(i + uno) % 5];
+  return `<g class="lucina" style="animation-delay:${(i % 3) * .35}s"><circle cx="${x.toFixed(1)}" cy="${(y + 3).toFixed(1)}" r="7" fill="${c}" opacity=".3"/><ellipse cx="${x.toFixed(1)}" cy="${(y + 3).toFixed(1)}" rx="3" ry="4.2" fill="${c}" stroke="#1d1d1d" stroke-width=".8"/></g>`; }).join("");
+const lungoQ = (p0, c, p1, n) => Array.from({length:n}, (_, i) => { const t = (i + .5) / n; return [(1 - t) * (1 - t) * p0[0] + 2 * t * (1 - t) * c[0] + t * t * p1[0], (1 - t) * (1 - t) * p0[1] + 2 * t * (1 - t) * c[1] + t * t * p1[1]]; });
+const rnd = seme => () => (seme = (seme * 9301 + 49297) % 233280) / 233280;
+const OGGETTI = {
+  cappello:{
+    cilindro:() => `<path d="M-28 -30V-78Q0 -84 28 -78V-30Z" fill="#3a3430" ${TR()}/><rect x="-28" y="-45" width="56" height="10" fill="#c8202f" stroke="${INKO}" stroke-width="1.6"/><ellipse cx="0" cy="-30" rx="46" ry="8" fill="#2b2724" ${TR()}/>`,
+    corona:() => `<path d="M-34 -28L-40 -66L-20 -46L0 -74L20 -46L40 -66L34 -28Z" fill="#f2c230" ${TR()}/><circle cx="0" cy="-38" r="4" fill="#d63a3a" stroke="${INKO}" stroke-width="1.2"/><circle cx="-20" cy="-36" r="3.2" fill="#2f6fbf" stroke="${INKO}" stroke-width="1.2"/><circle cx="20" cy="-36" r="3.2" fill="#3aa05a" stroke="${INKO}" stroke-width="1.2"/><circle cx="-40" cy="-67" r="3.6" fill="#f2c230" ${TR()}/><circle cx="40" cy="-67" r="3.6" fill="#f2c230" ${TR()}/><circle cx="0" cy="-76" r="3.6" fill="#f2c230" ${TR()}/>`,
+    festa:() => `<path d="M-24 -28L0 -94L24 -28Z" fill="#e9578f" ${TR()}/><path d="M-16 -50L16 -50L19 -40L-19 -40Z" fill="#ffd21f"/><circle cx="-6" cy="-66" r="3" fill="#fff"/><circle cx="6" cy="-60" r="3" fill="#3a86d1"/><circle cx="0" cy="-94" r="7" fill="#ffd21f" ${TR()}/>`,
+    babbo:() => `<path d="M-38 -28Q-36 -82 14 -86Q50 -86 56 -50Q42 -62 32 -50Q42 -36 38 -28Z" fill="#d63a3a" ${TR()}/><rect x="-42" y="-36" width="84" height="12" rx="6" fill="#fff" ${TR()}/><circle cx="55" cy="-47" r="9" fill="#fff" ${TR()}/>`,
+    strega:() => `<path d="M-26 -30Q-20 -66 -6 -86Q14 -104 34 -92Q12 -90 10 -70Q16 -50 26 -30Z" fill="#2a2038" ${TR()}/><rect x="-24" y="-44" width="50" height="9" fill="#8b3fb8" stroke="${INKO}" stroke-width="1.6"/><rect x="-5" y="-46" width="10" height="13" rx="2" fill="#f2c230" stroke="${INKO}" stroke-width="1.4"/><ellipse cx="0" cy="-29" rx="52" ry="9" fill="#2a2038" ${TR()}/>`,
+    giullare:() => `<path d="M-32 -28L-64 -80L-8 -50Z" fill="#d63a3a" ${TR()}/><path d="M32 -28L64 -80L8 -50Z" fill="#2f6fbf" ${TR()}/><path d="M-32 -28L0 -68L32 -28Z" fill="#f2c230" ${TR()}/><circle cx="-64" cy="-82" r="5.5" fill="#f2c230" ${TR()}/><circle cx="64" cy="-82" r="5.5" fill="#f2c230" ${TR()}/><circle cx="0" cy="-70" r="5.5" fill="#d63a3a" ${TR()}/>`,
+    coniglio:() => [-1, 1].map(k => `<g transform="rotate(${k * 12} ${k * 18} -34)"><ellipse cx="${k * 18}" cy="-66" rx="9.5" ry="31" fill="#f3e9e0" ${TR()}/><ellipse cx="${k * 18}" cy="-64" rx="4.6" ry="22" fill="#f2a7b5"/></g>`).join("")
+  },
+  viso:{
+    baffi:() => `<path d="M0 14Q-8 8 -20 12Q-30 16 -35 9Q-32 25 -14 23Q-4 21 0 17Q4 21 14 23Q32 25 35 9Q30 16 20 12Q8 8 0 14Z" fill="#3a2418" ${TR()}/>`,
+    naso:() => `<circle cx="0" cy="11" r="9.5" fill="#e63946" ${TR()}/><circle cx="-3" cy="8" r="2.6" fill="#fff" opacity=".85"/>`,
+    maschera:() => `<path fill-rule="evenodd" d="M-46 -10Q-28 -24 -8 -12Q0 -8 8 -12Q28 -24 46 -10Q42 16 22 17Q8 17 0 7Q-8 17 -22 17Q-42 16 -46 -10ZM-36 0a11 9 0 1 0 22 0a11 9 0 1 0 -22 0ZM14 0a11 9 0 1 0 22 0a11 9 0 1 0 -22 0Z" fill="#7b3fa0" stroke="#f2c230" stroke-width="2.6" stroke-linejoin="round"/><circle cx="0" cy="-3" r="2.6" fill="#f2c230"/><path d="M-40 -14L-46 -22M40 -14L46 -22" stroke="#f2c230" stroke-width="2.4" stroke-linecap="round"/>`,
+    dentini:() => `<path d="M-10 21L-3.5 21L-6.8 33Z M3.5 21L10 21L6.8 33Z" fill="#fff" stroke="${INKO}" stroke-width="1.4" stroke-linejoin="round"/>`
+  },
+  collo:{    /* coordinate: (0,0) = centro, sotto il viso */
+    cravatta:() => `<path d="M-7 -4L7 -4L10 7L-10 7Z" fill="#b3263a" ${TR()}/><path d="M-10 7L10 7L15 40L0 49L-15 40Z" fill="#b3263a" ${TR()}/><path d="M-12 22L12 22M-14 32L14 32" stroke="#f6f2e8" stroke-width="3"/>`,
+    sciarpa:() => `<path d="M-46 -5Q0 13 46 -5L46 12Q0 30 -46 12Z" fill="#d63a3a" ${TR()}/><path d="M17 15L38 15L42 54L21 54Z" fill="#d63a3a" ${TR()}/><path d="M-30 4L-30 20M-10 9L-10 25M10 9L10 25M30 4L30 20M19 30L40 30M20 42L41 42" stroke="#f6f2e8" stroke-width="3.2"/><path d="M21 54L42 54M25 54V60M31 54V60M37 54V60" stroke="#d63a3a" stroke-width="2.6"/>`,
+    collana:() => Array.from({length:7}, (_, i) => { const x = -42 + i * 14, y = -2 + x * x / 120, c = ["#e8789f","#ffd21f","#f28c28","#fff","#e8789f","#ffd21f","#f28c28"][i];
+      return `<g transform="translate(${x} ${y.toFixed(1)})"><circle r="7" fill="${c}" ${TR().replace("2.2", "1.4")}/><circle r="2.4" fill="${c === "#ffd21f" ? "#d63a3a" : "#ffd21f"}"/></g>`; }).join("")
+  },
+  pianta:{    /* coordinate locali del viso */
+    lucine:() => `<path d="M-92 -78Q0 -12 92 -78M-92 -78Q-112 -20 -86 44M92 -78Q112 -20 86 44" fill="none" stroke="#173d24" stroke-width="1.8"/>` + lampade(lungoQ([-92, -78], [0, -12], [92, -78], 9)) + lampade(lungoQ([-92, -78], [-112, -20], [-86, 44], 5), 2) + lampade(lungoQ([92, -78], [112, -20], [86, 44], 5), 4),
+    palline:() => [[-72,-58,"#d63a3a"],[66,-68,"#2f6fbf"],[-92,-8,"#f2c230"],[90,-14,"#3aa05a"],[-62,46,"#9b3fb8"],[72,50,"#d63a3a"]].map(([x, y, c]) => `<g transform="translate(${x} ${y})"><path d="M0 -17V-10" stroke="#f2c230" stroke-width="1.6"/><rect x="-3.4" y="-11" width="6.8" height="4" fill="#f2c230" stroke="${INKO}" stroke-width="1"/><circle r="9" fill="${c}" ${TR().replace("2.2", "1.6")}/><path d="M-5 -2Q-4 -6 0 -6" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/></g>`).join(""),
+    ragnatela:() => [-1, 1].map(k => { const ang = j => (j * 22.5) * Math.PI / 180, R = 74, P = (r, j) => `${(k * r * Math.cos(ang(j))).toFixed(1)} ${(r * Math.sin(ang(j))).toFixed(1)}`;
+      let d = ""; for (let j = 0; j <= 4; j++) d += `M0 0L${P(R, j)}`;
+      for (const r of [20, 38, 56, R]) for (let j = 0; j < 4; j++) d += `M${P(r, j)}Q${(k * r * .86 * Math.cos(ang(j + .5))).toFixed(1)} ${(r * .86 * Math.sin(ang(j + .5))).toFixed(1)} ${P(r, j + 1)}`;
+      return `<g transform="translate(${k * 108} -128)"><path d="${d}" fill="none" stroke="#8d8d9c" stroke-width="1.5" stroke-linecap="round"/><g transform="translate(${k * 40} 48)"><path d="M0 -30V0" stroke="#8d8d9c" stroke-width="1.2"/><circle r="5.5" fill="#1d1a22"/><path d="M-4 -3L-11 -8M-4 0L-12 2M-4 3L-10 9M4 -3L11 -8M4 0L12 2M4 3L10 9" stroke="#1d1a22" stroke-width="1.4" stroke-linecap="round"/></g></g>`; }).join(""),
+    coriandoli:() => { const r = rnd(7), col = ["#d95a96","#3a86d1","#f2b705","#3aa05a","#8b4fc2","#f26b21"]; let o = "";
+      for (let i = 0; i < 30; i++){ const x = -120 + r() * 240, y = -125 + r() * 185, c = col[i % 6];
+        o += i % 3 ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="7" height="3.4" rx="1" fill="${c}" transform="rotate(${(r() * 180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${c}"/>`; }
+      return o + `<path d="M-104 -124q22 16 2 34t0 36t-6 30" fill="none" stroke="#d95a96" stroke-width="3.4" stroke-linecap="round"/><path d="M106 -124q-22 16 -2 34t0 36t6 30" fill="none" stroke="#3a86d1" stroke-width="3.4" stroke-linecap="round"/>`; },
+    uova:() => [[-72,-52,"#f4a6c0"],[66,-66,"#a8d8ea"],[6,-96,"#ffe08a"]].map(([x, y, c]) => `<g transform="translate(${x} ${y})"><path d="M0 -40V-12" stroke="#8a6a3a" stroke-width="1.4"/><ellipse cy="0" rx="9" ry="12" fill="${c}" ${TR().replace("2.2", "1.6")}/><path d="M-8.6 -2Q0 4 8.6 -2" stroke="#fff" stroke-width="2.6" fill="none"/><circle cx="-3" cy="-7" r="1.6" fill="#fff"/></g>`).join(""),
+    cuoricini:() => [[-76,-62,1.5,"#e0435b"],[70,-72,1.2,"#f27a9a"],[-94,-6,1.1,"#f27a9a"],[92,-16,1.6,"#e0435b"],[-66,46,1.4,"#d6264a"],[76,48,1.1,"#f27a9a"],[2,-100,1.2,"#e0435b"]].map(([x, y, k, c]) => `<path transform="translate(${x} ${y})" d="${cuoreD(k)}" fill="${c}" ${TR().replace("2.2", "1.4")}/>`).join("")
+  },
+  piedi:{     /* coordinate: (0,0) = appoggio a terra, in basso a destra */
+    zucca:() => `<ellipse cy="-18" rx="25" ry="19" fill="#f28c28" ${TR()}/><path d="M-9 -36Q-14 -18 -9 0M9 -36Q14 -18 9 0" fill="none" stroke="#c4620f" stroke-width="2"/><rect x="-3" y="-44" width="6" height="9" rx="2" fill="#3f7a2e" ${TR()}/><path d="M-13 -25L-6 -25L-9.5 -31Z M6 -25L13 -25L9.5 -31Z M-12 -13L-6 -10L0 -13L6 -10L12 -13L10 -7L0 -9L-10 -7Z" fill="#3a1a05"/>`,
+    fantasma:() => `<path d="M-17 0V-26Q-17 -48 0 -48Q17 -48 17 -26V0L11 -6L5 0L0 -6L-5 0L-11 -6Z" fill="#f4f4f8" ${TR()}/><ellipse cx="-6" cy="-31" rx="2.6" ry="4" fill="#1d1a22"/><ellipse cx="6" cy="-31" rx="2.6" ry="4" fill="#1d1a22"/><ellipse cy="-21" rx="3" ry="3.6" fill="#1d1a22"/>`,
+    regalo:() => `<rect x="-19" y="-32" width="38" height="32" fill="#d63a3a" ${TR()}/><rect x="-4.5" y="-32" width="9" height="32" fill="#f2c230" stroke="${INKO}" stroke-width="1.6"/><rect x="-21" y="-38" width="42" height="9" fill="#e24a4a" ${TR()}/><path d="M0 -38Q-14 -54 -14 -42Q-12 -36 0 -38Q12 -36 14 -42Q14 -54 0 -38Z" fill="#f2c230" ${TR().replace("2.2", "1.8")}/>`,
+    cestino:() => `<path d="M-24 -22L24 -22L18 0L-18 0Z" fill="#c8944a" ${TR()}/><path d="M-21 -14H21M-19 -7H19M-8 -22L-10 0M6 -22L8 0" stroke="#8a5f24" stroke-width="1.6" fill="none"/><ellipse cx="-12" cy="-26" rx="7" ry="9" fill="#f4a6c0" ${TR().replace("2.2", "1.6")}/><ellipse cx="2" cy="-30" rx="7" ry="9" fill="#a8d8ea" ${TR().replace("2.2", "1.6")}/><ellipse cx="14" cy="-25" rx="7" ry="9" fill="#ffe08a" ${TR().replace("2.2", "1.6")}/>`,
+    palloncino:() => `<path d="M0 -40Q-8 -26 2 -14T-2 0" fill="none" stroke="#6b5a4a" stroke-width="1.4"/><ellipse cx="0" cy="-62" rx="17" ry="21" fill="#e0435b" ${TR()}/><path d="M-3 -41L3 -41L0 -37Z" fill="#e0435b" ${TR().replace("2.2", "1.4")}/><path d="M-9 -72Q-8 -80 -2 -80" stroke="#fff" stroke-width="3" fill="none" opacity=".75" stroke-linecap="round"/>`
+  }
+};
+/* un oggetto nella posizione giusta: sul viso, sotto il viso o per terra */
+function oggettoSvg(tipo, v, g){
+  const f = OGGETTI[tipo] && OGGETTI[tipo][v]; if (!f) return "";
+  if (tipo === "piedi") return `<g transform="translate(274 ${g.t0})">${f()}</g>`;
+  if (tipo === "collo") return `<g transform="translate(${g.cx} ${g.py})">${f()}</g>`;
+  return `<g transform="translate(${g.cx} ${g.ey}) rotate(${g.ang.toFixed(1)})">${f()}</g>`;
+}
+function geometria(id){
+  const [x1, y1, x2, y2, , , , py] = GEO[id];
+  return {cx:(x1 + x2) / 2, ey:(y1 + y2) / 2, py, ang:Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, t0:314};
+}
+function addobbiBase(id, a){
   const [x1, y1, x2, y2, l1, l2, ly, py] = GEO[id], s = x2 - x1, r = s * .37, cx = (x1 + x2) / 2;
   const n = v => Math.round(v * 10) / 10;
   let out = "";
-  if (a.lucine && natale()){
+  if (a.lucine && (a._tutti || natale())){
     const w = l2 - l1, sotto = 13;
     out += `<path d="M${l1} ${ly}Q${(l1 + l2) / 2} ${ly + sotto * 2} ${l2} ${ly}" fill="none" stroke="#173d24" stroke-width="1.8"/>`;
     const col = ["#ff4136","#ffd21f","#2ecc71","#3aa0ff","#ff6fd0"], quante = Math.max(5, Math.round(w / 18));
@@ -38,13 +166,24 @@ function addobbi(id, a){
   if (a.collo === "papillon") out += `<g transform="translate(${n(cx)} ${py})" fill="#c8202f" stroke="#3d070c" stroke-width="1.8" stroke-linejoin="round"><path d="M-3 0L-17 -9Q-20 0 -17 9Z"/><path d="M3 0L17 -9Q20 0 17 9Z"/><rect x="-4.5" y="-5" width="9" height="10" rx="3"/></g>`;
   return out;
 }
+function addobbi(id, a){
+  const g = geometria(id);
+  let sotto = "", sopra = "";
+  for (const tipo of ["pianta", "piedi", "collo", "viso", "cappello"]){
+    const v = vedi(a, tipo); if (!v) continue;
+    const s = oggettoSvg(tipo, v, g);
+    if (tipo === "pianta" || tipo === "piedi") sotto += s; else sopra += s;
+  }
+  return sotto + addobbiBase(id, a) + sopra;
+}
 /* applica stile, stato e accessori a un disegno già in pagina; lavora solo se qualcosa è cambiato */
-function decora(el, id){
+function decora(el, id, prova){
   if (!el) return;
-  const segno = id + "," + chiaveFigura(id);
+  const a = prova || PROG.acc[id] || {};
+  const segno = id + "," + chiaveFigura(id, a);
   if (el.dataset.segno === segno) return;
   el.dataset.segno = segno;
-  const a = PROG.acc[id] || {}, umore = umoreDi(id), t = strati(id, umore, a.vaso);
+  const umore = umoreDi(id), t = strati(id, umore, a.vaso);
   el.dataset.umore = umore; el.dataset.stile = stileOra();
   /* le variabili di colore servono al disegno vettoriale */
   const toni = toniVaso(a.vaso);

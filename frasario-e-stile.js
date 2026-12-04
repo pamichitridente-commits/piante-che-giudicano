@@ -41,41 +41,73 @@ document.getElementById("frasario-lista").addEventListener("click", e => {
   riservata[id] = Date.now() + 9000; parla(id, FRASI_EXTRA[id][i], 9000); verifica();
 });
 
-/* ---------- personalizza: occhiali, vaso, papillon, lucine ---------- */
+/* ---------- personalizza: vaso, cappelli, occhiali, oggetti delle feste ---------- */
 const dlgStile = document.getElementById("stile");
-let stileDi = null;
+let stileDi = null, prova = null;      // prova = {tipo, v}: un oggetto provato ma non ancora comprato
+const accDi = id => PROG.acc[id] || {};
+const sceltoDi = (a, tipo) => tipo === "lucine" ? (a.lucine ? "natale" : null) : a[tipo] || null;
+const miniVaso = k => { const f = FANTASIE[k], hex = coloreVaso(k);
+  return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs>${f ? f.vec("m") : ""}</defs><rect width="48" height="48" fill="${hex}"/>${f ? '<rect width="48" height="48" fill="url(#m)"/>' : ""}</svg>`); };
 function disegnaStile(){
-  const id = stileDi, p = PIANTE.find(x => x.id === id), a = PROG.acc[id] || {}, avuti = a.avuti || {};
+  const id = stileDi, p = PIANTE.find(x => x.id === id), a = accDi(id), avuti = a.avuti || {};
   dlgStile.style.setProperty("--tint", p.tint);
   document.getElementById("stile-titolo").textContent = p.nome;
   document.getElementById("stile-monete").textContent = `Hai 🪙 ${numero(S.monete)} monete`;
-  decora(dlgStile.querySelector(".pianta"), id);
+  const vista = Object.assign({}, a, {_tutti:true}); if (prova) vista[prova.tipo] = prova.v === "natale" && prova.tipo === "lucine" ? true : prova.v;
+  decora(dlgStile.querySelector(".pianta"), id, vista);
+  /* barra della prova: compare solo se c'è un oggetto non ancora comprato */
+  const barra = document.getElementById("stile-prova");
+  if (prova){
+    const [nome, prezzo] = ACCESSORI[prova.tipo].voci[prova.v], poco = S.monete < prezzo;
+    barra.hidden = false;
+    barra.innerHTML = `<span>Stai provando <b>${nome}</b></span><span class="prezzo">🪙 ${prezzo}${poco ? " · ti mancano " + (prezzo - S.monete) : ""}</span><button type="button" data-azione="compra" ${poco ? "disabled" : ""}>Compra e indossa</button><button type="button" data-azione="annulla">Togli</button>`;
+  } else { barra.hidden = true; barra.innerHTML = ""; }
   document.getElementById("stile-scelte").innerHTML = Object.entries(ACCESSORI).map(([tipo, g]) => {
-    if (tipo === "lucine" && !natale()) return `<fieldset><legend>${g.titolo}</legend><p>Tornano dal 25 novembre al 6 gennaio.</p></fieldset>`;
-    const scelto = tipo === "lucine" ? (a.lucine ? "natale" : null) : a[tipo] || null;
-    return `<fieldset><legend>${g.titolo}</legend><button type="button" data-tipo="${tipo}" data-v="" aria-pressed="${!scelto}">${tipo === "vaso" ? "Originale" : "Niente"}</button>${Object.entries(g.voci).map(([v, [nome, prezzo]]) => {
-      const mio = avuti[tipo + ":" + v];
-      return `<button type="button" data-tipo="${tipo}" data-v="${v}" aria-pressed="${scelto === v}" ${!mio && S.monete < prezzo ? "disabled" : ""}>${tipo === "vaso" ? `<i style="background:${COLORI_VASO[v][1]}"></i>` : ""}${nome}${mio ? "" : ` · ${prezzo} 🪙`}</button>`;
-    }).join("")}</fieldset>`;
+    const scelto = sceltoDi(a, tipo), feste = [...new Set(Object.keys(g.voci).map(v => festaDi(tipo, v)).filter(Boolean))];
+    let sez = "";
+    const bottoni = Object.entries(g.voci).map(([v, [nome, prezzo, o = {}]]) => {
+      const mio = avuti[tipo + ":" + v], inProva = prova && prova.tipo === tipo && prova.v === v;
+      let intest = "";
+      if (o.sez && o.sez !== sez){ sez = o.sez; intest = `<p class="sez">${sez}</p>`; }
+      const ico = o.festa ? FESTE[o.festa].ico + " " : "", mini = tipo === "vaso" ? `<i style="background-image:url('${miniVaso(v)}')"></i>` : "";
+      return `${intest}<button type="button" data-tipo="${tipo}" data-v="${v}" aria-pressed="${scelto === v && !inProva}" ${inProva ? 'data-prova="1"' : ""}>${mini}${ico}${nome}${mio ? "" : ` · ${prezzo}`}</button>`;
+    }).join("");
+    const base = `<button type="button" data-tipo="${tipo}" data-v="" aria-pressed="${!scelto && !(prova && prova.tipo === tipo)}">${tipo === "vaso" ? "Originale" : "Niente"}</button>`;
+    const note = feste.map(f => `<p class="festa-nota">${FESTE[f].ico} ${FESTE[f].nome}: ${inFesta(f) ? "in corso, " : "si vede "}${quandoFesta(f)}</p>`).join("");
+    return `<fieldset><legend>${g.titolo}</legend>${base}${bottoni}${note}</fieldset>`;
   }).join("");
 }
 function personalizza(id){
-  stileDi = id;
+  stileDi = id; prova = null;
   const p = PIANTE.find(x => x.id === id);
   dlgStile.querySelector(".vetro").innerHTML = disegno(p);
   disegnaStile(); dlgStile.showModal(); dlgStile.scrollTop = 0;
 }
+const ridisegnaStile = () => { const y = dlgStile.scrollTop; disegnaStile(); dlgStile.scrollTop = y; };
+function mettiOggetto(id, tipo, v){
+  const a = PROG.acc[id] || (PROG.acc[id] = {});
+  a[tipo] = tipo === "lucine" ? !!v : v || null;
+  salvaProg(); salva(); aggiornaPrimato(); disegnaCard(id);
+}
+document.getElementById("stile-prova").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !prova) return;
+  const id = stileDi, a = PROG.acc[id] || (PROG.acc[id] = {}); a.avuti = a.avuti || {};
+  if (b.dataset.azione === "compra"){
+    const prezzo = ACCESSORI[prova.tipo].voci[prova.v][1];
+    if (S.monete < prezzo) return;
+    S.monete -= prezzo; a.avuti[prova.tipo + ":" + prova.v] = 1; piu("accessori");
+    mettiOggetto(id, prova.tipo, prova.v);
+  }
+  prova = null; ridisegnaStile();
+});
 document.getElementById("stile-scelte").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const {tipo, v} = b.dataset, id = stileDi, a = PROG.acc[id] || (PROG.acc[id] = {});
   a.avuti = a.avuti || {};
-  if (v && !a.avuti[tipo + ":" + v]){
-    const prezzo = ACCESSORI[tipo].voci[v][1];
-    if (S.monete < prezzo) return;
-    S.monete -= prezzo; a.avuti[tipo + ":" + v] = 1; piu("accessori");
-  }
-  a[tipo] = tipo === "lucine" ? !!v : v || null;
-  salvaProg(); salva(); aggiornaPrimato(); disegnaCard(id);
-  const y = dlgStile.scrollTop; disegnaStile(); dlgStile.scrollTop = y;
+  if (v && !a.avuti[tipo + ":" + v]){          // non è ancora tuo: prima si prova, poi si compra
+    prova = (prova && prova.tipo === tipo && prova.v === v) ? null : {tipo, v};
+  } else { prova = null; mettiOggetto(id, tipo, v); }
+  ridisegnaStile();
 });
 document.getElementById("stile-chiudi").addEventListener("click", () => dlgStile.close());
+dlgStile.addEventListener("close", () => { prova = null; });

@@ -428,3 +428,16 @@ button.regole-apri span::after{content:" ›"}
 #come h2{font:400 clamp(26px,5vw,32px)/1.1 "Young Serif",Georgia,serif;margin:0 0 14px}
 #come .regole{margin:0 0 20px;padding-left:20px;display:grid;gap:8px;font-size:16px;line-height:1.5}
 #come .regole li::marker{color:#4f8a3c}
+#stile .anteprima{position:sticky;top:0;z-index:3;background:var(--tag);padding:6px 0 4px;margin:0 -2px;box-shadow:0 -40px 0 var(--tag)}
+#stile .vetro{width:min(190px,46vw);margin:0 auto 4px}
+#stile .prova{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 10px;margin:6px 0 0;border-radius:14px;background:light-dark(#fff3cf,#4a3d12)}
+#stile .prova[hidden]{display:none}
+#stile .prova button{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:none;color:inherit;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}
+#stile .prova button[data-azione=compra]{background:#2f6b3f;border-color:#2f6b3f;color:#fff}
+#stile .prova button:disabled{opacity:.5;cursor:default}
+#stile .prova .prezzo{font-weight:700}
+#stile .sez,#stile .festa-nota{flex:0 0 100%;margin:4px 0 0;text-align:center;font-size:16px}
+#stile .sez{font-weight:700;color:var(--muted)}
+#stile .festa-nota{color:var(--muted)}
+#stile-scelte button[data-prova]{outline:3px dashed #c8791f}
+#stile-scelte i{width:20px;height:20px;background-size:cover;background-position:center}

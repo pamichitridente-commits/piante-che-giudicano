@@ -30,6 +30,15 @@ Stato, facce, colore del vaso e accessori valgono per tutti e tre. Piega della c
 e colori degli stati (`TINTE`, per disegno e acquerello) sono in `immagini.js`; gli accessori in
 `accessori.js`, quelli a pixel in `immagini.js` (`addobbiPixel`).
 
+## Personalizza, feste e anteprima
+Ogni scheda ha il pulsante Personalizza. Gli oggetti non ancora comprati si **provano** sulla pianta
+(riquadro giallo con «Compra e indossa») e si paga solo alla conferma. Chiudendo la finestra la prova sparisce.
+- Vasi: 10 fantasie e 7 tinte unite. Cappelli, occhiali, viso, collo, "sulla pianta" e "accanto al vaso".
+- Le feste (Natale, Halloween, Carnevale, Pasqua, San Valentino) mostrano i loro oggetti solo nel periodo
+  giusto; si possono provare e comprare in ogni momento. Date in `oggetti.js` (`FESTE`).
+- Per vedere una festa fuori stagione: aggiungi `?data=2026-10-31` all'indirizzo della pagina.
+- Nuovo oggetto: aggiungilo in `ACCESSORI` e disegnalo in `OGGETTI` (`oggetti.js`); a pixel serve la sagoma in `PIXOGG`.
+
 ## Aggiungere una pianta
 Oltre a scheda e frasi servono il disegno (`DISEGNI`) e gli strati pixel (`PIXEL`) in `immagini.js`, i punti d'aggancio degli accessori in
 `accessori.js` (`GEO`) e due frasi in `frasi-sbloccabili.js`.
