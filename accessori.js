@@ -129,7 +129,7 @@ const OGGETTI = {
   },
   collo:{    /* coordinate: (0,0) = centro, sotto il viso */
     cravatta:() => `<path d="M-7 -4L7 -4L10 7L-10 7Z" fill="#b3263a" ${TR()}/><path d="M-10 7L10 7L15 40L0 49L-15 40Z" fill="#b3263a" ${TR()}/><path d="M-12 22L12 22M-14 32L14 32" stroke="#f6f2e8" stroke-width="3"/>`,
-    sciarpa:() => `<path d="M-46 -5Q0 13 46 -5L46 12Q0 30 -46 12Z" fill="#d63a3a" ${TR()}/><path d="M17 15L38 15L42 54L21 54Z" fill="#d63a3a" ${TR()}/><path d="M-30 4L-30 20M-10 9L-10 25M10 9L10 25M30 4L30 20M19 30L40 30M20 42L41 42" stroke="#f6f2e8" stroke-width="3.2"/><path d="M21 54L42 54M25 54V60M31 54V60M37 54V60" stroke="#d63a3a" stroke-width="2.6"/>`,
+    sciarpa:() => `<g transform="translate(0 -6)"><path d="M-46 -5Q0 13 46 -5L46 12Q0 30 -46 12Z" fill="#d63a3a" ${TR()}/><path d="M17 15L38 15L40 32L19 32Z" fill="#d63a3a" ${TR()}/><path d="M-30 4L-30 20M-10 9L-10 25M10 9L10 25M30 4L30 20M18 24L39 24" stroke="#f6f2e8" stroke-width="3.2"/><path d="M19 32L40 32M23 32V37M29.5 32V37M36 32V37" stroke="#d63a3a" stroke-width="2.6"/></g>`,
     collana:() => Array.from({length:7}, (_, i) => { const x = -42 + i * 14, y = -2 + x * x / 120, c = ["#e8789f","#ffd21f","#f28c28","#fff","#e8789f","#ffd21f","#f28c28"][i];
       return `<g transform="translate(${x} ${y.toFixed(1)})"><circle r="7" fill="${c}" ${TR().replace("2.2", "1.4")}/><circle r="2.4" fill="${c === "#ffd21f" ? "#d63a3a" : "#ffd21f"}"/></g>`; }).join("")
   },
@@ -161,17 +161,31 @@ const OGGETTI = {
   }
 };
 /* un oggetto nella posizione giusta: sul viso, sotto il viso o per terra */
-const SCALA_CAPPELLO = 1.25; /* i cappelli stanno sulla cima della chioma */
+const ANIM_IMMAGINI = '.vola,.ala,.scintilla,.bolla,.dondola,.batte,.cade,.lucciola{transform-box:fill-box;transform-origin:center}.vola{animation:vola 5.5s ease-in-out var(--d,0s) infinite}.ala{animation:batti .28s ease-in-out var(--d,0s) infinite alternate}.ala.sx{transform-origin:right center}.ala.dx{transform-origin:left center}.scintilla{animation:scintilla 1.6s ease-in-out var(--d,0s) infinite}.bolla{animation:bolla 4.5s ease-in-out var(--d,0s) infinite}.dondola{transform-origin:50% 0;animation:dondola 2.4s ease-in-out var(--d,0s) infinite alternate}.batte{animation:batte 1.1s ease-in-out var(--d,0s) infinite}.cade{animation:cade 6s linear var(--d,0s) infinite}.lucciola{animation:lucciola 4s ease-in-out var(--d,0s) infinite}@keyframes vola{0%,100%{translate:0 0;rotate:-6deg}25%{translate:var(--dx) -10px;rotate:6deg}50%{translate:0 -18px;rotate:-4deg}75%{translate:calc(var(--dx) * -1) -8px;rotate:5deg}}@keyframes batti{from{scale:1 1}to{scale:.35 1}}@keyframes scintilla{0%,100%{scale:.45;rotate:0deg;opacity:.55}50%{scale:1.15;rotate:45deg;opacity:1}}@keyframes bolla{0%{translate:0 10px;opacity:0;scale:.7}15%{opacity:1}70%{opacity:1}100%{translate:8px -34px;opacity:0;scale:1.05}}@keyframes dondola{from{rotate:-9deg}to{rotate:9deg}}@keyframes batte{0%,100%{scale:1}15%{scale:1.22}30%{scale:.96}45%{scale:1.12}}@keyframes cade{0%{translate:-6px -30px;rotate:0deg;opacity:0}10%{opacity:1}50%{translate:8px 10px;rotate:160deg}90%{opacity:1}100%{translate:-4px 46px;rotate:320deg;opacity:0}}@keyframes lucciola{0%,100%{translate:0 0;opacity:.35}25%{translate:7px -9px;opacity:1}50%{translate:-5px -14px;opacity:.5}75%{translate:-9px -3px;opacity:1}}.pix-vola{animation:pixvola 1.2s steps(2,jump-none) infinite alternate}.pix-brilla{animation:pixbrilla .9s steps(3,jump-none) infinite alternate}.pix-cade{animation:pixcade 3s steps(6) infinite}.pix-sale{animation:pixsale 2.4s steps(4) infinite}.pix-batte{animation:pixbatte .8s steps(2,jump-none) infinite alternate}@keyframes pixvola{from{translate:0 0}to{translate:0 -6px}}@keyframes pixbrilla{from{opacity:.35}to{opacity:1}}@keyframes pixcade{from{translate:0 -6px}to{translate:0 12px}}@keyframes pixsale{from{translate:0 6px;opacity:.5}to{translate:0 -12px;opacity:1}}@keyframes pixbatte{from{scale:1}to{scale:1.03}}';
+const SCALA_CAPPELLO = 1.25;
+/* quanto sale ogni cappello sopra il punto d'appoggio (coordinate locali, bordo a -28) */
+const ALTEZZA_CAPPELLO = {cilindro:86, corona:76, festa:103, babbo:88, strega:106, giullare:90, coniglio:100, cuoco:96, mago:114, pirata:74, astronauta:96, cowboy:90, aureola:63}; /* i cappelli stanno sulla cima della chioma */
 function oggettoSvg(tipo, v, g){
   const f = OGGETTI[tipo] && OGGETTI[tipo][v]; if (!f) return "";
   if (tipo === "piedi") return `<g transform="translate(274 ${g.t0})">${f()}</g>`;
   if (tipo === "collo") return `<g transform="translate(${g.cx} ${g.py})">${f()}</g>`;
-  if (tipo === "cappello") return `<g transform="translate(${g.hx} ${(g.hy + 28 * SCALA_CAPPELLO).toFixed(1)}) rotate(-5) scale(${SCALA_CAPPELLO})">${f()}</g>`;
+  if (tipo === "cappello"){
+    /* il cappello è grande, ma non deve uscire dalla teca: sulle piante alte si rimpicciolisce un po' e poi si abbassa tra le foglie */
+    const alto = (ALTEZZA_CAPPELLO[v] || 90) - 28, cima = 10;
+    const sc = Math.min(SCALA_CAPPELLO, Math.max(.95, (g.hy - cima) / alto));
+    const giu = Math.max(0, cima - (g.hy - alto * sc));
+    return `<g transform="translate(${g.hx} ${(g.hy + 28 * sc + giu).toFixed(1)}) rotate(-5) scale(${sc.toFixed(3)})">${f()}</g>`;
+  }
+  if (tipo === "pianta"){
+    /* gli effetti stanno sulla chioma, non intorno al vaso: centrati fra la cima e il bordo del vaso, in scala con la pianta */
+    const cima = g.hy, bordo = (DISEGNI[g.id] && DISEGNI[g.id].t) || 210, sc = Math.max(.6, Math.min(1.1, (bordo - cima + 60) / 200));
+    return `<g transform="translate(${g.cx} ${((cima + bordo) / 2 + 35 * sc).toFixed(1)}) scale(${sc.toFixed(2)})">${f()}</g>`;
+  }
   return `<g transform="translate(${g.cx} ${g.ey}) rotate(${g.ang.toFixed(1)})">${f()}</g>`;
 }
 function geometria(id){
   const [x1, y1, x2, y2, , , , py, hx, hy] = GEO[id];
-  return {cx:(x1 + x2) / 2, ey:(y1 + y2) / 2, py, ang:Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, t0:314, hx, hy};
+  return {id, cx:(x1 + x2) / 2, ey:(y1 + y2) / 2, py, ang:Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, t0:314, hx, hy};
 }
 function addobbiBase(id, a){
   const [x1, y1, x2, y2, l1, l2, ly, py] = GEO[id], s = x2 - x1, r = s * .37, cx = (x1 + x2) / 2;

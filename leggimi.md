@@ -20,6 +20,8 @@ Gli script vanno caricati nell'ordine scritto in `index.html`: da `avvio.js` a `
 | Costi, drenaggio, potatura, prezzi delle piante | `stato.js` (`COSTO`, `DRENAGGIO`, `POTATURA`, `NEGOZIO`) |
 | Trofei e battibecchi | `trofei.js` |
 | Guardia contro autoclicker, chiusura delle impostazioni | `inizio.js` |
+| Codice di salvataggio (esporta e importa i progressi) | `salvataggio.js` |
+| Account online (Firebase) e regole del server | `account.js`, `account-config.js`, `firestore.rules`, guida in `ACCOUNT.md` |
 | Aspetto | `stile.css` |
 
 ## Gli stili dei disegni
@@ -30,19 +32,24 @@ Dal pulsante ⚙️ Impostazioni si sceglie fra **Disegno**, **Pixel**, **Vintag
 
 ## Negozio, tutto a monete
 Non ci sono pagamenti in euro. Le piante si comprano una per una con le monete, divise in dieci gruppi (Giungla, Deserto, Strane e affamate, Cucina, Balcone, Mediterraneo, Fiori, Frutteto, Esotiche, Rampicanti e portafortuna). Un gruppo intero costa il 20% in meno delle piante che ti mancano.
-I cosmetici speciali (cappelli d'autore, occhiali, effetti animati, vasi di lusso) si comprano una volta con le monete e valgono per tutte le piante.
+Tutti i cosmetici si comprano nel negozio (scheda «Cosmetici», divisa per categoria), una volta sola, e valgono per tutte le piante. In Personalizza si scelgono solo quelli già comprati; per gli altri c'è il pulsante «Vai al negozio». Gli oggetti comprati con le versioni precedenti per una sola pianta passano automaticamente a tutte.
 
 ## Personalizza e feste
-Ogni scheda ha il pulsante Personalizza. Gli oggetti non ancora comprati si provano sulla pianta e si paga solo alla conferma.
-- Farfalle, lucciole, brillantini, bolle, petali, coriandoli, cuoricini, palline e uova sono animati (CSS in fondo a `stile.css`); si fermano se il sistema chiede meno movimento.
+Ogni scheda ha il pulsante Personalizza, dove si indossano gli oggetti comprati. Nel negozio ogni oggetto ha un'anteprima ingrandita.
+- I cappelli si adattano all'altezza della pianta (`ALTEZZA_CAPPELLO` in `accessori.js`) per non uscire dalla teca.
+- Gli effetti «sulla pianta» si centrano sulla chioma e si adattano alla sua altezza.
+- Farfalle, lucciole, brillantini, bolle, petali, coriandoli, cuoricini, palline e uova sono animati (CSS in fondo a `stile.css`); si fermano se il sistema chiede meno movimento. In Pixel si muovono a scatti (`PIX_ANIM` in `immagini.js`), e si muovono anche nelle figurine del negozio (`ANIM_IMMAGINI`).
 - Le feste mostrano i loro oggetti solo nel periodo giusto. Per vedere una festa fuori stagione: aggiungi `?data=2026-10-31` all'indirizzo.
 - Nuovo oggetto: aggiungilo in `ACCESSORI` e disegnalo in `OGGETTI` (`accessori.js`); in pixel serve la sagoma in `PIXOGG` (`immagini.js`).
 
 ## Aggiungere una pianta
 Oltre a scheda e frasi servono il disegno (`DISEGNI`) e gli strati pixel (`PIXEL`) in `immagini.js`, i punti d'aggancio degli accessori in `accessori.js` (`GEO`), il prezzo in `NEGOZIO` (`stato.js`), il gruppo in `ASSEGNA` e due frasi in `frasi-sbloccabili.js`.
 
+## Salvataggio su un altro dispositivo
+In ⚙️ Impostazioni → Salvataggio si copia (o si scarica come file .txt) un codice che inizia con `PCG1-`: contiene partita, monete, trofei e cosmetici. Sull'altro dispositivo lo si incolla e si preme «Carica i progressi». Il codice ha un controllo che rifiuta quelli copiati male o ritoccati a mano; non è un account.
+
 ## Prestazioni
 Le schede si ridisegnano solo quando un valore cambia davvero, e le piante non ancora in serra non vengono disegnate finché non le compri.
 
 ## Sicurezza
-La guardia in `inizio.js` ignora i clic generati da script, le raffiche oltre 12 clic al secondo e i ritmi troppo regolari per una mano (15 secondi di pausa). È una protezione lato browser: chi conosce il codice può aggirarla. Una protezione vera richiede un server, da aggiungere insieme agli account.
+La guardia in `inizio.js` ignora i clic generati da script, le raffiche oltre 12 clic al secondo, i ritmi troppo regolari per una mano e i clic ripetuti sullo stesso identico pixel (15 secondi di pausa). Riconosce anche i browser pilotati da un programma, le cui partite non vanno nell'account. Sul server, quando gli account sono attivi, le regole di `firestore.rules` rifiutano progressi impossibili (vedi `ACCOUNT.md`).

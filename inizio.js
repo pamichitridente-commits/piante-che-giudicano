@@ -21,7 +21,12 @@ if (inSerra().every(x => S.piante[x.id].morta)) setTimeout(gameOver, 600);
 (function(){
   const zone = "#scaffale, #minima", tempi = [], FINESTRA = 30;
   let fermoFino = 0, avvisato = 0;
-  const sospetto = t => {
+  let ultimoPunto = "", stessoPunto = 0;
+  const sospetto = (t, e) => {
+    /* una mano non clicca mai trenta volte sullo stesso identico pixel */
+    const punto = e.clientX + "," + e.clientY;
+    stessoPunto = e.detail > 0 && punto === ultimoPunto ? stessoPunto + 1 : 0; ultimoPunto = punto;
+    if (stessoPunto >= 25) return "clic sempre sullo stesso identico punto";
     tempi.push(t); if (tempi.length > FINESTRA) tempi.shift();
     const ultimoSecondo = tempi.filter(x => t - x < 1000).length;
     if (ultimoSecondo > 12) return "troppi clic al secondo";
@@ -39,7 +44,10 @@ if (inSerra().every(x => S.piante[x.id].morta)) setTimeout(gameOver, 600);
     if (!e.isTrusted) return blocca("non vengono da una persona");
     const t = performance.now();
     if (t < fermoFino) return blocca("pausa di sicurezza in corso");
-    const m = sospetto(t);
-    if (m){ fermoFino = t + 15000; tempi.length = 0; blocca(m); }
+    const m = sospetto(t, e);
+    if (m){ fermoFino = t + 15000; tempi.length = 0; stessoPunto = 0; S.sospetti = (S.sospetti || 0) + 1; blocca(m); }
   }, true);
 })();
+
+/* browser pilotato da un programma (Selenium, Puppeteer…): si gioca, ma la partita non va nell'account */
+const AUTOMATIZZATO = navigator.webdriver === true;

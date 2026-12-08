@@ -1,0 +1,36 @@
+rules_version = '2';
+// Regole di Firestore per "Le piante che giudicano".
+// Ognuno legge e scrive solo il proprio documento, e il server rifiuta progressi impossibili:
+// punti e monete non possono crescere più in fretta di quanto permetta il gioco.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /giocatori/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      function campiGiusti() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['codice','nome','punti','monete','giorno','sospetti','aggiornato','versione'])
+          && d.codice is string && d.codice.size() < 200000 && d.codice.matches('PCG1-.*')
+          && d.punti is int && d.punti >= 0 && d.monete is int && d.monete >= 0
+          && d.giorno is int && d.giorno >= 0 && d.sospetti is int
+          && d.nome is string && d.nome.size() < 80
+          && d.aggiornato == request.time;
+      }
+      // secondi passati dall'ultimo salvataggio (più uno)
+      function secondi() {
+        return (request.time - resource.data.aggiornato).seconds() + 1;
+      }
+      function crescitaPlausibile() {
+        let d = request.resource.data;
+        return d.punti <= resource.data.punti + 3000 * secondi()
+          && d.monete <= resource.data.monete + 60 * secondi()
+          && d.giorno <= resource.data.giorno + 2 * secondi() + 1;
+      }
+
+      allow create: if request.auth != null && request.auth.uid == uid && campiGiusti()
+        && request.resource.data.punti <= 1000000 && request.resource.data.monete <= 100000;
+      allow update: if request.auth != null && request.auth.uid == uid && campiGiusti() && crescitaPlausibile();
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

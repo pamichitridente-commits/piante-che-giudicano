@@ -45,6 +45,7 @@
         <div class="ritmo" id="tono" role="group" aria-labelledby="tono-etichetta"><button type="button" data-tono="tranquillo" title="Più rilassate e gentili">Tranquillo</button><button type="button" data-tono="normale" title="Ironiche e giudicanti">Normale</button><button type="button" data-tono="pungente" title="Umorismo nero e fuori luogo">Pungente</button></div>
       </div>
       <div class="imp-riga"><span class="imp-et">Contenuti</span><div class="imp-18"><button type="button" class="pill-18" id="esplicito" aria-pressed="false">Senza filtri 18+</button><small>Parolacce e doppi sensi espliciti, solo con Normale o Pungente.</small></div></div>
+      <div class="imp-riga"><span class="imp-et">Account e salvataggio</span><div class="imp-bottoni"><button type="button" class="pill-salva" id="account-apri">👤 Account</button><button type="button" class="pill-salva" id="salvataggio-apri">💾 Codice di salvataggio</button></div></div>
       <div class="imp-riga imp-fondo"><span class="imp-et">Partita</span><button type="button" class="ricomincia" id="ricomincia">Ricomincia</button></div>
     </div>
   </details></nav>
@@ -144,6 +145,44 @@
   <ol class="trofei-lista" id="classifica-lista"></ol>
   <div class="fine-azioni"><button type="button" id="classifica-chiudi" class="annaffia">Chiudi</button></div>
 </dialog>
+<dialog id="account" class="fine" aria-labelledby="account-titolo">
+  <h2 id="account-titolo">Account</h2>
+  <p class="fine-sotto">La tua serra salvata online, su ogni dispositivo</p>
+  <section class="salva-blocco" id="account-spento" hidden>
+    <p>Gli account non sono ancora attivi su questo sito. Intanto puoi portare i progressi su un altro dispositivo con il <b>codice di salvataggio</b> (Impostazioni → Codice di salvataggio).</p>
+  </section>
+  <section class="salva-blocco" id="account-entra" hidden>
+    <button type="button" class="annaffia account-google" id="account-google">Entra con Google</button>
+    <p class="account-oppure">oppure con email e password</p>
+    <label class="account-campo">Email<input type="email" id="account-email" autocomplete="email"></label>
+    <label class="account-campo">Password<input type="password" id="account-password" autocomplete="current-password" minlength="6"></label>
+    <div class="salva-azioni"><button type="button" class="annaffia" id="account-login">Entra</button><button type="button" class="scheda-btn" id="account-nuovo">Crea un account</button></div>
+  </section>
+  <section class="salva-blocco" id="account-dentro" hidden>
+    <p>Sei dentro come <b id="account-chi"></b>. La serra si salva online da sola ogni minuto e quando chiudi la pagina.</p>
+    <div class="salva-azioni"><button type="button" class="annaffia" id="account-salva">Salva adesso</button><button type="button" class="scheda-btn" id="account-esci">Esci</button></div>
+  </section>
+  <p class="salva-nota" id="account-stato" role="status"></p>
+  <div class="fine-azioni"><button type="button" id="account-chiudi" class="scheda-btn">Chiudi</button></div>
+</dialog>
+<dialog id="salvataggio" class="fine" aria-labelledby="salvataggio-titolo">
+  <h2 id="salvataggio-titolo">Salvataggio</h2>
+  <p class="fine-sotto">Porta serra, monete, trofei e cosmetici su un altro dispositivo</p>
+  <section class="salva-blocco">
+    <h3>1. Su questo dispositivo: copia il codice</h3>
+    <textarea id="codice-mio" readonly rows="4" aria-label="Il tuo codice di salvataggio"></textarea>
+    <div class="salva-azioni"><button type="button" class="annaffia" id="codice-copia">Copia il codice</button><button type="button" class="scheda-btn" id="codice-scarica">Scarica come file</button></div>
+    <p class="salva-nota" id="codice-info"></p>
+  </section>
+  <section class="salva-blocco">
+    <h3>2. Sull'altro dispositivo: incolla il codice</h3>
+    <textarea id="codice-nuovo" rows="4" placeholder="Incolla qui un codice che inizia con PCG1-" aria-label="Codice da caricare"></textarea>
+    <div class="salva-azioni"><button type="button" class="annaffia" id="codice-carica">Carica i progressi</button><label class="scheda-btn salva-file">Apri un file<input type="file" id="codice-file" accept=".txt,text/plain" hidden></label></div>
+    <p class="salva-nota" id="codice-esito" role="status"></p>
+  </section>
+  <p class="salva-nota">Caricare un codice sostituisce i progressi di questo dispositivo. Il codice non è un account: chi lo ha può usarlo, quindi tienilo per te.</p>
+  <div class="fine-azioni"><button type="button" id="salvataggio-chiudi" class="scheda-btn">Chiudi</button></div>
+</dialog>
 <dialog id="avviso18" class="fine" aria-labelledby="avviso18-titolo">
   <h2 id="avviso18-titolo">Contenuti molto espliciti</h2>
   <p>Con "Senza filtri" le piante usano parolacce, insulti volgari e doppi sensi a sfondo sessuale. È pensato solo per persone maggiorenni.</p>
@@ -195,7 +234,10 @@
 <script src="missioni.js"></script>
 <script src="frasario-e-stile.js"></script>
 <script src="azioni.js"></script>
+<script src="salvataggio.js"></script>
 <script src="inizio.js"></script>
+<script src="account-config.js"></script>
+<script src="account.js"></script>
 
 </body>
 </html>

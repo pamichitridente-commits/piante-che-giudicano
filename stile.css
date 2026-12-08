@@ -586,7 +586,9 @@ body[data-stile=disegno] .pianta>.disegno{filter:url(#adesivo)}
 @keyframes batte{0%,100%{scale:1}15%{scale:1.22}30%{scale:.96}45%{scale:1.12}}
 @keyframes cade{0%{translate:-6px -30px;rotate:0deg;opacity:0}10%{opacity:1}50%{translate:8px 10px;rotate:160deg}90%{opacity:1}100%{translate:-4px 46px;rotate:320deg;opacity:0}}
 @keyframes lucciola{0%,100%{translate:0 0;opacity:.35}25%{translate:7px -9px;opacity:1}50%{translate:-5px -14px;opacity:.5}75%{translate:-9px -3px;opacity:1}}
-@media(prefers-reduced-motion:reduce){.addobbi .vola,.addobbi .ala,.addobbi .scintilla,.addobbi .bolla,.addobbi .dondola,.addobbi .batte,.addobbi .cade,.addobbi .lucciola{animation:none}}
+.addobbi .pix-vola{animation:pixvola 1.2s steps(2,jump-none) infinite alternate}.addobbi .pix-brilla{animation:pixbrilla .9s steps(3,jump-none) infinite alternate}.addobbi .pix-cade{animation:pixcade 3s steps(6) infinite}.addobbi .pix-sale{animation:pixsale 2.4s steps(4) infinite}.addobbi .pix-batte{animation:pixbatte .8s steps(2,jump-none) infinite alternate}
+@keyframes pixvola{from{translate:0 0}to{translate:0 -6px}}@keyframes pixbrilla{from{opacity:.35}to{opacity:1}}@keyframes pixcade{from{translate:0 -6px}to{translate:0 12px}}@keyframes pixsale{from{translate:0 6px;opacity:.5}to{translate:0 -12px;opacity:1}}@keyframes pixbatte{from{scale:1}to{scale:1.03}}
+@media(prefers-reduced-motion:reduce){.addobbi [class^=pix-],.addobbi .vola,.addobbi .ala,.addobbi .scintilla,.addobbi .bolla,.addobbi .dondola,.addobbi .batte,.addobbi .cade,.addobbi .lucciola{animation:none}}
 
 /* ---- stili nuovi ---- */
 body[data-stile=vintage] .pianta>.disegno{filter:url(#vintage)}
@@ -607,3 +609,35 @@ body[data-stile=kawaii] .card .vetro,body[data-stile=kawaii] #stile .vetro{backg
   linear-gradient(170deg,#ffe3f1,#e6f0ff)}
 body[data-stile=kawaii] .card .vetro::after{background:#f7c9de;box-shadow:inset 0 3px 0 #fbe0ec}
 #stili{flex-wrap:wrap}
+
+/* salvataggio */
+.pill-salva{justify-self:start;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:inherit;font:500 15px Figtree,system-ui,sans-serif;cursor:pointer}
+#salvataggio{max-width:min(620px,94vw)}
+.salva-blocco{text-align:left;margin:16px 0;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px}
+.salva-blocco h3{font:600 16px Figtree,system-ui,sans-serif;margin:0 0 8px}
+.salva-blocco textarea{width:100%;box-sizing:border-box;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:light-dark(#fff,#0f1c17);color:inherit;resize:vertical;word-break:break-all}
+.salva-azioni{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.salva-azioni .annaffia,.salva-azioni .scheda-btn{width:auto;margin:0;padding:0 16px;min-height:42px;display:inline-flex;align-items:center;cursor:pointer}
+.salva-nota{font-size:14px;color:var(--muted);text-align:left;margin:8px 0 0}
+.salva-errore{color:#b3263a;font-weight:600}
+
+/* negozio unico dei cosmetici e personalizza */
+.cosm-cat{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cosm-cat .filtro-neg small{opacity:.7;font-size:12px}
+.stile-info{margin:14px 0 4px;font-size:15px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px}
+.vai-negozio{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:#2f6f9f;color:#fff;font:600 15px Figtree,system-ui,sans-serif;cursor:pointer}
+#stile-scelte fieldset button small{font-size:12px;opacity:.75}
+#negozio-lista .cosm-cat{width:100%;justify-content:flex-start}
+#negozio-lista .cosm-cat .filtro-neg{width:auto;flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-height:38px;padding:0 12px;margin:0}
+#stile .stile-info .vai-negozio{width:auto;margin:0;background:#2f6f9f;color:#fff;border:0}
+#negozio-lista li .cosm-cat{flex-direction:row!important;flex-wrap:wrap!important;align-items:center}#negozio-lista li .cosm-cat .filtro-neg{width:auto!important}
+
+/* account */
+.imp-bottoni{display:flex;flex-wrap:wrap;gap:8px}
+#account{max-width:min(520px,94vw)}
+#account .salva-blocco p{margin:0 0 8px;text-align:left}
+.account-google{width:100%;margin:0}
+.account-oppure{text-align:center!important;color:var(--muted);font-size:14px;margin:12px 0 6px!important}
+.account-campo{display:grid;gap:4px;font-size:14px;font-weight:600;margin-bottom:10px;text-align:left}
+.account-campo input{font:16px Figtree,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:light-dark(#fff,#0f1c17);color:inherit}
+@media(min-width:701px){.imp-pannello{max-height:calc(100vh - 160px);overflow:auto}}

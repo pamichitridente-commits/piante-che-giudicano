@@ -398,43 +398,51 @@ document.getElementById("negozio-lista").addEventListener("click", e => {
   if (!compraPianta(id)) return;
   dopoAcquisto([id]); dlgNegozio.close(); parla(id, pesca(id, "base"));
 });
-const CATEG_COSM = [["cappello","🎩 Cappelli d'autore"],["vaso","🏺 Vasi speciali"],["viso","🕶️ Occhiali e maschere"],["pianta","✨ Effetti sulla pianta"]];
+const CATEG_COSM = [["vaso","🏺 Vasi"],["cappello","🎩 Cappelli"],["occhiali","👓 Occhiali"],["viso","🎭 Sul viso"],["collo","🎀 Al collo"],["pianta","✨ Sulla pianta"],["piedi","🎃 Accanto al vaso"],["lucine","💡 Lucine sul vaso"]];
+let vistaCat = "cappello";
 const premiumTutti = () => { const o = []; for (const [t, g] of Object.entries(ACCESSORI)) for (const [v, x] of Object.entries(g.voci)) if (x[2] && x[2].speciale) o.push("c:" + t + ":" + v); return o; };
 const premiumDi = (tipo, v) => { const x = ACCESSORI[tipo] && ACCESSORI[tipo].voci[v]; return x && x[2] && x[2].speciale ? x[2].speciale : 0; };
 const premiumAperto = (tipo, v) => PROG.pacc.includes("c:" + tipo + ":" + v);
+/* tutti i cosmetici si comprano nel negozio, una volta sola, e valgono per tutte le piante */
+const possiede = premiumAperto;
+const prezzoCosm = (tipo, v) => premiumDi(tipo, v) || (ACCESSORI[tipo] && ACCESSORI[tipo].voci[v] ? ACCESSORI[tipo].voci[v][1] : 0);
 const avutiPremium = () => { const o = {}; for (const k of PROG.pacc) if (k.startsWith("c:")) o[k.slice(2)] = 1; return o; };
 let carrello = new Set(), msgCarrello = "";
 function figuraCosm(tipo, v){
   return ricorda("cosm|" + tipo + "|" + v + "|" + stileOra(), () => {
     const a = {_tutti:true}; let vaso; if (tipo === "vaso") vaso = v; else a[tipo] = v;
     const t = strati("pilea", "equilibrio", vaso);
-    return inUri(foglio(risolvi(t.v + t.c + t.f + t.x, toniVaso(vaso)) + addobbiOra("pilea", a)));
+    return inUri(foglio(risolvi(t.v + t.c + t.f + t.x, toniVaso(vaso)) + addobbiOra("pilea", a)).replace("<defs>", `<defs><style>${ANIM_IMMAGINI}</style>`).replace(/^(<svg[^>]*>)(?!.*<defs>)/, `$1<style>${ANIM_IMMAGINI}</style>`));
   });
 }
-/* compra un cosmetico speciale: vale per tutte le piante, si paga con le monete */
+/* compra un cosmetico: si paga con le monete una volta sola e vale per tutte le piante */
 function compraSpeciale(tipo, v){
-  const prezzo = premiumDi(tipo, v);
-  if (!prezzo || premiumAperto(tipo, v) || S.monete < prezzo) return false;
-  S.monete -= prezzo; PROG.pacc.push("c:" + tipo + ":" + v); piu("accessori");
+  const prezzo = prezzoCosm(tipo, v);
+  if (!prezzo || possiede(tipo, v) || S.finita || S.monete < prezzo) return false;
+  S.monete -= prezzo; PROG.pacc.push("c:" + tipo + ":" + v); piu("accessori"); mAgg("compra");
   salvaProg(); salva(); aggiornaPrimato(); return true;
 }
 function cosmeticiHtml(){
-  let h = `<li class="pacc-titolo"><b>Cosmetici speciali</b><span>Si comprano una volta con le monete e valgono per tutte le piante. Li indossi da Personalizza.</span></li>`;
-  for (const [tipo, titolo] of CATEG_COSM) {
-    h += `<li class="pacc-titolo"><b>${titolo}</b></li>`;
-    for (const [v, x] of Object.entries(ACCESSORI[tipo].voci)) {
-      const prezzo = premiumDi(tipo, v); if (!prezzo) continue;
-      const k = tipo + ":" + v, mio = premiumAperto(tipo, v), poco = S.monete < prezzo;
-      h += `<li class="cosm${mio ? " mia" : ""}"><button type="button" class="vetrina vetrina-b cosm-fig" data-cosm-anteprima="${k}" aria-label="Ingrandisci ${x[0]}" style="background-color:#e3ebdc;background-image:url(${figuraCosm(tipo, v)})"></button><div><b>${x[0]}</b><small>${mio ? "Tuo, per tutte le piante" : "Per tutte le piante"}</small>${mio ? `<button type="button" class="aggiungi" disabled>Già tuo ✓</button>` : `<button type="button" class="compra" data-cosm="${k}" ${poco || S.finita ? "disabled" : ""}>${poco ? `Mancano 🪙 ${prezzo - S.monete}` : `Compra 🪙 ${prezzo}`}</button>`}</div></li>`;
-    }
+  const conta = t => { const v = Object.keys(ACCESSORI[t].voci); return `${v.filter(x => possiede(t, x)).length}/${v.length}`; };
+  let h = `<li class="pacc-titolo"><b>Cosmetici</b><span>Ogni oggetto si compra una volta e vale per tutte le piante. Poi lo indossi da Personalizza, sulla scheda della pianta.</span><div class="cosm-cat">${CATEG_COSM.map(([t, n]) => `<button type="button" class="filtro-neg${vistaCat === t ? " su" : ""}" data-cat-cosm="${t}">${n} <small>${conta(t)}</small></button>`).join("")}</div></li>`;
+  let sez = "";
+  for (const [v, x] of Object.entries(ACCESSORI[vistaCat].voci)) {
+    const o = x[2] || {}, prezzo = prezzoCosm(vistaCat, v), k = vistaCat + ":" + v, mio = possiede(vistaCat, v), poco = S.monete < prezzo;
+    const s2 = o.speciale ? "✨ Speciali" : o.festa ? "🎉 Delle feste" : (o.sez || "Classici");
+    if (s2 !== sez){ sez = s2; h += `<li class="pacc-titolo"><b>${sez}</b>${o.festa ? `<span>Si vedono sulla pianta durante la loro festa; nel negozio sempre.</span>` : ""}</li>`; }
+    const ico = o.festa && typeof FESTE !== "undefined" && FESTE[o.festa] ? FESTE[o.festa].ico + " " : "";
+    h += `<li class="cosm${mio ? " mia" : ""}"><button type="button" class="vetrina vetrina-b cosm-fig" data-cosm-anteprima="${k}" aria-label="Ingrandisci ${x[0]}" style="background-color:#e3ebdc;background-image:url(${figuraCosm(vistaCat, v)})"></button><div><b>${ico}${x[0]}</b><small>${mio ? "Tuo, per tutte le piante" : "Per tutte le piante"}</small>${mio ? `<button type="button" class="aggiungi" disabled>Già tuo ✓</button>` : `<button type="button" class="compra" data-cosm="${k}" ${poco || S.finita ? "disabled" : ""}>${poco ? `Mancano 🪙 ${prezzo - S.monete}` : `Compra 🪙 ${prezzo}`}</button>`}</div></li>`;
   }
   return h;
 }
 document.getElementById("negozio-lista").addEventListener("click", e => {
+  const g = e.target.closest("[data-cat-cosm]"); if (g) { vistaCat = g.dataset.catCosm; disegnaNegozio(); return; }
   const c = e.target.closest("[data-cosm]");
   if (c) { const [t, v] = c.dataset.cosm.split(":"); if (compraSpeciale(t, v)) { const y = dlgNegozio.scrollTop; disegnaNegozio(); dlgNegozio.scrollTop = y; avvisa(`✨ ${ACCESSORI[t].voci[v][0]}: ora è tuo, per tutte le piante.`); } return; }
   const z = e.target.closest("[data-cosm-anteprima]"); if (z) { const [t, v] = z.dataset.cosmAnteprima.split(":"); apriAnteprimaCosm(t, v); }
 });
+/* apre il negozio direttamente sui cosmetici di una categoria (lo usa Personalizza) */
+function negozioCosmetici(cat){ vistaNeg = "cosmetici"; if (cat && ACCESSORI[cat]) vistaCat = cat; disegnaNegozio(); dlgNegozio.showModal(); dlgNegozio.scrollTop = 0; }
 const ASSEGNA = {
   giungla:["alocasia","anthurium","strelitzia","monstera","begonia-rex","zamioculcas"],
   deserto:["echeveria","haworthia","crassula","aloe","lithops","sansevieria"],
@@ -452,6 +460,7 @@ const PACC_INFO = {giungla:["Giungla","🌴"],deserto:["Deserto","🌵"],strane:
 const SCONTO_GRUPPO = .8;
 for (const k in ASSEGNA) for (const id of ASSEGNA[k]) { const p = PIANTE.find(x => x.id === id); if (p) p.pacchetto = k; }
 PROG.pacc = Array.isArray(PROG.pacc) ? PROG.pacc : [];
+for (const a of Object.values(PROG.acc || {})) { for (const k of Object.keys((a && a.avuti) || {})) if (!PROG.pacc.includes("c:" + k)) PROG.pacc.push("c:" + k); }
 (function(){ try { const m = /[?&]sblocca=([a-z,]+)/.exec(location.search); if (m) { for (const k of m[1].split(",")) { if (k === "cosmetici") premiumTutti().forEach(z => { if (!PROG.pacc.includes(z)) PROG.pacc.push(z); }); else if (k === "tutto") Object.keys(ASSEGNA).forEach(z => { if (!PROG.pacc.includes(z)) PROG.pacc.push(z); }); else if (ASSEGNA[k] && !PROG.pacc.includes(k)) PROG.pacc.push(k); } salvaProg(); } } catch (e) {} })();
 const prezzoM = n => numero(n) + " 🪙";
 const mancanti = k => ASSEGNA[k].filter(id => !S.extra.includes(id));
@@ -468,7 +477,7 @@ function dopoAcquisto(ids){
 let vistaNeg = "piante";
 disegnaNegozio = function(){
   document.getElementById("negozio-monete").textContent = `Hai 🪙 ${numero(S.monete)} monete`;
-  document.getElementById("negozio-filtri").innerHTML = [["piante","🌱 Piante"],["cosmetici","✨ Cosmetici speciali"]].map(([k, t]) => `<button type="button" class="filtro-neg${vistaNeg === k ? " su" : ""}" data-k="${k}">${t}</button>`).join("");
+  document.getElementById("negozio-filtri").innerHTML = [["piante","🌱 Piante"],["cosmetici","🎩 Cosmetici"]].map(([k, t]) => `<button type="button" class="filtro-neg${vistaNeg === k ? " su" : ""}" data-k="${k}">${t}</button>`).join("");
   const lista = document.getElementById("negozio-lista");
   document.getElementById("carrello-barra").hidden = true;
   if (vistaNeg === "cosmetici"){ lista.innerHTML = cosmeticiHtml(); return; }
@@ -543,7 +552,7 @@ document.getElementById("negozio-lista").addEventListener("click", e => {
 });
 /* ingrandimento di un cosmetico */
 function apriAnteprimaCosm(tipo, v){
-  const k = tipo + ":" + v, x = ACCESSORI[tipo].voci[v], mio = premiumAperto(tipo, v), prezzo = premiumDi(tipo, v), poco = S.monete < prezzo;
+  const k = tipo + ":" + v, x = ACCESSORI[tipo].voci[v], mio = possiede(tipo, v), prezzo = prezzoCosm(tipo, v), poco = S.monete < prezzo;
   document.getElementById("ant-titolo").textContent = x[0];
   document.getElementById("ant-sotto").textContent = `${prezzoM(prezzo)} · vale per tutte le piante`;
   const g = document.getElementById("ant-grande"); g.style.backgroundColor = "#e3ebdc"; g.style.backgroundImage = `url(${figuraCosm(tipo, v)})`;
