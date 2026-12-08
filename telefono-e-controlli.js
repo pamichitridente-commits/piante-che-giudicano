@@ -461,6 +461,9 @@ const SCONTO_GRUPPO = .8;
 for (const k in ASSEGNA) for (const id of ASSEGNA[k]) { const p = PIANTE.find(x => x.id === id); if (p) p.pacchetto = k; }
 PROG.pacc = Array.isArray(PROG.pacc) ? PROG.pacc : [];
 for (const a of Object.values(PROG.acc || {})) { for (const k of Object.keys((a && a.avuti) || {})) if (!PROG.pacc.includes("c:" + k)) PROG.pacc.push("c:" + k); }
+{ const OCC = ["nerd", "aviatore", "monocolo", "tre_d", "stelle_o", "visiera"];
+  PROG.pacc = PROG.pacc.map(k => { const m = /^c:viso:(.+)$/.exec(k); return m && OCC.includes(m[1]) ? "c:occhiali:" + m[1] : k; });
+  for (const a of Object.values(PROG.acc || {})) if (a && OCC.includes(a.viso)) { if (!a.occhiali) a.occhiali = a.viso; a.viso = null; } }
 (function(){ try { const m = /[?&]sblocca=([a-z,]+)/.exec(location.search); if (m) { for (const k of m[1].split(",")) { if (k === "cosmetici") premiumTutti().forEach(z => { if (!PROG.pacc.includes(z)) PROG.pacc.push(z); }); else if (k === "tutto") Object.keys(ASSEGNA).forEach(z => { if (!PROG.pacc.includes(z)) PROG.pacc.push(z); }); else if (ASSEGNA[k] && !PROG.pacc.includes(k)) PROG.pacc.push(k); } salvaProg(); } } catch (e) {} })();
 const prezzoM = n => numero(n) + " 🪙";
 const mancanti = k => ASSEGNA[k].filter(id => !S.extra.includes(id));

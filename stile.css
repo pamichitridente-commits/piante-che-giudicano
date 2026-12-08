@@ -650,3 +650,12 @@ body[data-stile=kawaii] .card .vetro::after{background:#f7c9de;box-shadow:inset 
 .account-riga{display:flex;gap:8px}.account-riga input{flex:1;min-width:0}.account-riga .scheda-btn{width:auto;margin:0;padding:0 14px}
 .classifica-online-titolo{font:600 18px Figtree,system-ui,sans-serif;margin:22px 0 4px}
 #classifica-online li.mio{outline:2px solid #2f6f9f;border-radius:12px}
+
+/* negozio: i pulsanti Anteprima e Compra tutti alla stessa altezza */
+#negozio-lista .pacc-piante{align-items:stretch!important}
+#negozio-lista .pz{align-self:stretch;height:auto}
+#negozio-lista .pz small{flex:1 1 auto}
+#negozio-lista .pz .anteprima-b{margin-top:auto}
+#negozio-lista li.cosm{display:flex;flex-direction:column}
+#negozio-lista li.cosm > div{flex:1 1 auto;display:flex;flex-direction:column;align-items:center}
+#negozio-lista li.cosm > div > small{flex:1 1 auto}

@@ -85,11 +85,12 @@ const ACCESSORI = {
 };
 const PREM = (n, e) => [n, 0, {sez:"✨ Speciali", speciale:{.79:120, .99:150, 1.29:200}[e] || 150}];
 Object.assign(ACCESSORI.cappello.voci, {cuoco:PREM("Cappello da cuoco", .99), mago:PREM("Cappello da mago", .99), pirata:PREM("Tricorno da pirata", .99), astronauta:PREM("Casco da astronauta", 1.29), cowboy:PREM("Cappello da cowboy", .99), aureola:PREM("Aureola", .79)});
-Object.assign(ACCESSORI.viso.voci, {nerd:PREM("Occhiali da nerd", .79), aviatore:PREM("Occhiali da aviatore", .79), monocolo:PREM("Monocolo con catenella", .79), supereroe:PREM("Maschera da supereroe", .99), tre_d:PREM("Occhiali 3D", .79), stelle_o:PREM("Occhiali a stella", .79)});
+Object.assign(ACCESSORI.occhiali.voci, {nerd:PREM("Occhiali da nerd", .79), aviatore:PREM("Occhiali da aviatore", .79), monocolo:PREM("Monocolo con catenella", .79), tre_d:PREM("Occhiali 3D", .79), stelle_o:PREM("Occhiali a stella", .79)});
+Object.assign(ACCESSORI.viso.voci, {supereroe:PREM("Maschera da supereroe", .99)});
 /* collezione pensata per gli stili Kawaii, Neon e Vintage (ma stanno bene ovunque) */
 const STILI_SEZ = {sez:"🎨 Collezione stili"};
 Object.assign(ACCESSORI.cappello.voci, {fiocco:["Fiocco kawaii", 90, STILI_SEZ], cuffie:["Cuffie al neon", 110, STILI_SEZ]});
-Object.assign(ACCESSORI.viso.voci, {visiera:["Visiera cyber", 100, STILI_SEZ]});
+Object.assign(ACCESSORI.occhiali.voci, {visiera:["Visiera cyber", 100, STILI_SEZ]});
 Object.assign(ACCESSORI.piedi.voci, {cartellino:["Cartellino da erbario", 70, STILI_SEZ]});
 Object.assign(ACCESSORI.pianta.voci, {farfalle:PREM("Farfalle", .99), lucciole:PREM("Lucciole", .99), petali:PREM("Petali di ciliegio", .99), brillantini:PREM("Brillantini", .99), bolle:PREM("Bolle di sapone", .79)});
 const festaDi = (tipo, v) => { const x = ACCESSORI[tipo] && ACCESSORI[tipo].voci[v]; return x && x[2] && x[2].festa; };
@@ -119,19 +120,21 @@ const OGGETTI = {
     astronauta:() => `<path d="M-42 -28Q-50 -92 0 -94Q50 -92 42 -28Z" fill="#cfe9ff" fill-opacity=".5" ${TR()}/><path d="M-30 -60Q-28 -80 -10 -82" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/><rect x="-47" y="-37" width="94" height="12" rx="6" fill="#e9e9ee" ${TR()}/><rect x="-6" y="-35" width="12" height="8" rx="2" fill="#d63a3a"/><path d="M30 -88V-104" stroke="${INKO}" stroke-width="2.4"/><circle cx="30" cy="-106" r="4" fill="#d63a3a" stroke="${INKO}" stroke-width="1.6"/>`,
     cowboy:() => `<path d="M-64 -34Q-44 -20 0 -24Q44 -20 64 -34Q62 -46 50 -42Q42 -54 38 -58L22 -80Q0 -88 -22 -80L-38 -58Q-42 -54 -50 -42Q-62 -46 -64 -34Z" fill="#a8692f" ${TR()}/><path d="M-37 -52Q0 -42 37 -52L36 -44Q0 -34 -36 -44Z" fill="#5a3515" stroke="${INKO}" stroke-width="1.4"/><path d="M-10 -80Q0 -70 10 -80" fill="none" stroke="#7a4a1f" stroke-width="2.4"/>`,
     fiocco:() => [-1, 1].map(k => `<path d="M0 -44C${k * -14} -64 ${k * -50} -72 ${k * -48} -46C${k * -50} -20 ${k * -14} -26 0 -44Z" fill="#ff8fc4" ${TR()}/><circle cx="${k * -30}" cy="-52" r="3.4" fill="#fff" opacity=".9"/><circle cx="${k * -38}" cy="-40" r="2.4" fill="#fff" opacity=".9"/><path d="M${k * -3} -40L${k * -18} -18L${k * -9} -21L${k * -5} -14Z" fill="#ff6fae" ${TR().replace("2.2", "1.8")}/>`).join("") + `<ellipse cx="0" cy="-44" rx="9" ry="8" fill="#ff6fae" ${TR()}/><path d="M-4 -48Q0 -51 4 -48" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`,
-    cuffie:() => `<path d="M-48 -18Q-52 -86 0 -86Q52 -86 48 -18" fill="none" stroke="#2a1f45" stroke-width="10" stroke-linecap="round"/><path d="M-48 -18Q-52 -86 0 -86Q52 -86 48 -18" fill="none" stroke="#ff3dd8" stroke-width="3.4" stroke-linecap="round"/>` + [-1, 1].map(k => `<rect x="${k < 0 ? -62 : 38}" y="-40" width="24" height="38" rx="10" fill="#2a1f45" ${TR()}/><rect x="${k < 0 ? -57 : 43}" y="-34" width="14" height="26" rx="6" fill="none" stroke="#3dffe0" stroke-width="3"/><circle cx="${k * 50}" cy="-21" r="3" fill="#3dffe0"/>`).join(""),
+    cuffie:() => `<path d="M-58 4Q-62 -50 0 -50Q62 -50 58 4" fill="none" stroke="#2a1f45" stroke-width="10" stroke-linecap="round"/><path d="M-58 4Q-62 -50 0 -50Q62 -50 58 4" fill="none" stroke="#ff3dd8" stroke-width="3.4" stroke-linecap="round"/>` + [-1, 1].map(k => `<rect x="${k < 0 ? -72 : 46}" y="-14" width="26" height="36" rx="11" fill="#2a1f45" ${TR()}/><rect x="${k < 0 ? -67 : 51}" y="-8" width="16" height="24" rx="6" fill="none" stroke="#3dffe0" stroke-width="3"/><circle cx="${k * 59}" cy="4" r="3" fill="#3dffe0"/>`).join(""),
     aureola:() => `<ellipse cy="-52" rx="32" ry="9" fill="none" stroke="${INKO}" stroke-width="10"/><ellipse cy="-52" rx="32" ry="9" fill="none" stroke="#ffd84a" stroke-width="6"/><path d="M-20 -57Q-4 -62 12 -58" fill="none" stroke="#fff6b8" stroke-width="2" stroke-linecap="round"/>`
   },
   viso:{
-    visiera:() => `<path d="M-56 -12Q0 -26 56 -12L52 14Q0 24 -52 14Z" fill="none" stroke="#ff3dd8" stroke-width="9" opacity=".25" stroke-linejoin="round"/><path d="M-56 -12Q0 -26 56 -12L52 14Q0 24 -52 14Z" fill="rgba(20,230,255,.45)" stroke="#ff3dd8" stroke-width="3.2" stroke-linejoin="round"/><path d="M-46 -4Q0 -14 46 -4M-46 4Q0 -6 46 4M-46 12Q0 2 46 12" stroke="#e9fbff" stroke-width="1" opacity=".45" fill="none"/><path d="M-40 -9Q-20 -15 -4 -14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".9"/>`,
     baffi:() => `<path d="M0 14Q-8 8 -20 12Q-30 16 -35 9Q-32 25 -14 23Q-4 21 0 17Q4 21 14 23Q32 25 35 9Q30 16 20 12Q8 8 0 14Z" fill="#3a2418" ${TR()}/>`,
     naso:() => `<circle cx="0" cy="11" r="9.5" fill="#e63946" ${TR()}/><circle cx="-3" cy="8" r="2.6" fill="#fff" opacity=".85"/>`,
     maschera:() => `<path fill-rule="evenodd" d="M-46 -10Q-28 -24 -8 -12Q0 -8 8 -12Q28 -24 46 -10Q42 16 22 17Q8 17 0 7Q-8 17 -22 17Q-42 16 -46 -10ZM-36 0a11 9 0 1 0 22 0a11 9 0 1 0 -22 0ZM14 0a11 9 0 1 0 22 0a11 9 0 1 0 -22 0Z" fill="#7b3fa0" stroke="#f2c230" stroke-width="2.6" stroke-linejoin="round"/><circle cx="0" cy="-3" r="2.6" fill="#f2c230"/><path d="M-40 -14L-46 -22M40 -14L46 -22" stroke="#f2c230" stroke-width="2.4" stroke-linecap="round"/>`,
     dentini:() => `<path d="M-10 21L-3.5 21L-6.8 33Z M3.5 21L10 21L6.8 33Z" fill="#fff" stroke="${INKO}" stroke-width="1.4" stroke-linejoin="round"/>`,
+    supereroe:() => `<path fill-rule="evenodd" d="M-48 -12Q-28 -28 0 -13Q28 -28 48 -12Q46 16 24 18Q10 18 0 7Q-10 18 -24 18Q-46 16 -48 -12ZM-39 0a14 10 0 1 0 28 0a14 10 0 1 0 -28 0ZM11 0a14 10 0 1 0 28 0a14 10 0 1 0 -28 0Z" fill="#d63a3a" ${TR()}/>`
+  },
+  occhiali:{    /* stesse coordinate del viso: occhi in (±25, 0) */
+    visiera:() => `<path d="M-56 -12Q0 -26 56 -12L52 14Q0 24 -52 14Z" fill="none" stroke="#ff3dd8" stroke-width="9" opacity=".25" stroke-linejoin="round"/><path d="M-56 -12Q0 -26 56 -12L52 14Q0 24 -52 14Z" fill="rgba(20,230,255,.45)" stroke="#ff3dd8" stroke-width="3.2" stroke-linejoin="round"/><path d="M-46 -4Q0 -14 46 -4M-46 4Q0 -6 46 4M-46 12Q0 2 46 12" stroke="#e9fbff" stroke-width="1" opacity=".45" fill="none"/><path d="M-40 -9Q-20 -15 -4 -14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".9"/>`,
     nerd:() => [-1, 1].map(k => `<rect x="${k < 0 ? -44 : 8}" y="-15" width="36" height="30" rx="7" fill="rgba(190,225,255,.28)" stroke="#1d1d1d" stroke-width="4.4"/>`).join("") + `<path d="M-8 -4H8" stroke="#1d1d1d" stroke-width="4.4"/><rect x="-6" y="-8" width="12" height="9" fill="#f6f2e8" stroke="${INKO}" stroke-width="1.2"/>`,
     aviatore:() => [-1, 1].map(k => `<path d="M${k * 26 - 18} -14Q${k * 26} -20 ${k * 26 + 18} -14Q${k * 26 + 16} 14 ${k * 26} 20Q${k * 26 - 16} 14 ${k * 26 - 18} -14Z" fill="rgba(40,70,50,.62)" stroke="#c8a02f" stroke-width="3.4" stroke-linejoin="round"/><path d="M${k * 26 - 9} -9Q${k * 26 - 3} -12 ${k * 26 + 3} -9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`).join("") + `<path d="M-9 -9Q0 -14 9 -9" fill="none" stroke="#c8a02f" stroke-width="3.2"/>`,
     monocolo:() => `<circle cx="26" cy="0" r="17" fill="rgba(255,255,255,.22)" stroke="#c8a02f" stroke-width="3.6"/><path d="M13 -8Q18 -13 26 -13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/><path d="M42 8Q56 26 46 56" fill="none" stroke="#c8a02f" stroke-width="1.8" stroke-dasharray="3 2.4"/>`,
-    supereroe:() => `<path fill-rule="evenodd" d="M-48 -12Q-28 -28 0 -13Q28 -28 48 -12Q46 16 24 18Q10 18 0 7Q-10 18 -24 18Q-46 16 -48 -12ZM-39 0a14 10 0 1 0 28 0a14 10 0 1 0 -28 0ZM11 0a14 10 0 1 0 28 0a14 10 0 1 0 -28 0Z" fill="#d63a3a" ${TR()}/>`,
     tre_d:() => `<rect x="-46" y="-15" width="40" height="30" rx="3" fill="rgba(231,70,70,.55)" stroke="#f6f2e8" stroke-width="5"/><rect x="6" y="-15" width="40" height="30" rx="3" fill="rgba(60,200,230,.55)" stroke="#f6f2e8" stroke-width="5"/><path d="M-46 -15H46M-46 15H46" stroke="${INKO}" stroke-width="1.2" opacity=".5"/><path d="M-6 -3H6" stroke="#f6f2e8" stroke-width="5"/>`,
     stelle_o:() => [-1, 1].map(k => `<polygon transform="translate(${k * 26} 0)" points="0,-24 6,-8 24,-8 10,3 15,21 0,10 -15,21 -10,3 -24,-8 -6,-8" fill="#ffd21f" fill-opacity=".92" ${TR()}/><circle cx="${k * 26}" cy="0" r="7.5" fill="rgba(190,225,255,.5)"/>`).join("")
   },
@@ -179,6 +182,8 @@ function oggettoSvg(tipo, v, g){
   const f0 = OGGETTI[tipo] && OGGETTI[tipo][v]; if (!f0) return ""; const f = () => f0(g);
   if (tipo === "piedi") return `<g transform="translate(274 ${g.t0})">${f()}</g>`;
   if (tipo === "collo") return `<g transform="translate(${g.cx} ${g.py})">${f()}</g>`;
+  if (tipo === "cappello" && v === "cuffie")      /* le cuffie stanno sulla faccia del vaso, non sulla chioma */
+    return `<g transform="translate(${g.cx} ${g.ey}) rotate(${g.ang.toFixed(1)})">${f()}</g>`;
   if (tipo === "cappello"){
     /* il cappello è grande, ma non deve uscire dalla teca: sulle piante alte si rimpicciolisce un po' e poi si abbassa tra le foglie */
     const alto = (ALTEZZA_CAPPELLO[v] || 90) - 28, cima = 10;
@@ -229,7 +234,7 @@ function addobbiBase(id, a){
 function addobbi(id, a){
   const g = geometria(id);
   let sotto = "", sopra = "";
-  for (const tipo of ["pianta", "piedi", "collo", "viso", "cappello"]){
+  for (const tipo of ["pianta", "piedi", "collo", "viso", "occhiali", "cappello"]){
     const v = vedi(a, tipo); if (!v) continue;
     const s = oggettoSvg(tipo, v, g);
     if (tipo === "pianta" || tipo === "piedi") sotto += s; else sopra += s;

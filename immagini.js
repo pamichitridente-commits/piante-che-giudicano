@@ -249,13 +249,14 @@ const PIX_ANIM = {farfalle:"pix-vola", lucciole:"pix-brilla", brillantini:"pix-b
 /* gli oggetti a pixel sono sagome già pronte, spostate in base all'altezza del viso */
 function oggettiPixel(id, a){
   const g = geometria(id), r = {sotto:"", sopra:""};
-  for (const tipo of ["pianta", "piedi", "collo", "viso", "cappello"]){
+  for (const tipo of ["pianta", "piedi", "collo", "viso", "occhiali", "cappello"]){
     const v = vedi(a, tipo); if (!v) continue;
-    const s = PIXOGG[tipo + ":" + v];
+    const s = PIXOGG[tipo + ":" + v] || (tipo === "occhiali" && PIXOGG["viso:" + v]);
     if (!s){      /* oggetto senza sagoma a pixel: si usa il disegno, con i bordi netti */
       const vet = oggettoSvg(tipo, v, g); if (!vet) continue;
       r[tipo === "pianta" || tipo === "piedi" ? "sotto" : "sopra"] += `<g shape-rendering="crispEdges">${vet}</g>`; continue;
     }
+    if (tipo === "occhiali" && !s && ["tondi", "sole", "cuori"].includes(v)) continue;   /* questi li disegna addobbiPixel */
     const dy = tipo === "piedi" ? 0 : tipo === "cappello" ? Math.round((g.hy - 120) / 3) * 3 : Math.round((g[tipo === "collo" ? "py" : "ey"] - (tipo === "collo" ? 304 : 262)) / 3) * 3;
     const dx = tipo === "cappello" ? Math.round((g.hx - 180) / 3) * 3 : 0;
     const anim = tipo === "pianta" ? PIX_ANIM[v] : "", img = `<image width="360" height="330" preserveAspectRatio="none" style="image-rendering:pixelated" href="${s}"/>`;
