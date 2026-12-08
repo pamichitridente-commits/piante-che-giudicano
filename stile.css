@@ -659,3 +659,6 @@ body[data-stile=kawaii] .card .vetro::after{background:#f7c9de;box-shadow:inset 
 #negozio-lista li.cosm{display:flex;flex-direction:column}
 #negozio-lista li.cosm > div{flex:1 1 auto;display:flex;flex-direction:column;align-items:center}
 #negozio-lista li.cosm > div > small{flex:1 1 auto}
+.online-nota{text-align:center!important}
+@media(max-width:700px){.menu-gioco .impostazioni{grid-column:span 2}}
+#online-apri::before{content:"🌍 "}

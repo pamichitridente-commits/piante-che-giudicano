@@ -37,7 +37,7 @@
     
     <div class="stato-gioco"><p class="primato" id="borsa"></p><p class="primato" id="primato"></p></div>
   </div>
-  <nav class="menu-gioco" aria-label="Menu del gioco"><button type="button" id="missioni-apri" aria-haspopup="dialog">Missioni</button><button type="button" id="negozio-apri" aria-haspopup="dialog">Negozio</button><button type="button" id="trofei-apri" aria-haspopup="dialog">Trofei</button><button type="button" id="frasario-apri" aria-haspopup="dialog">Frasario</button><button type="button" id="classifica-apri" aria-haspopup="dialog">Record personali</button><button type="button" id="minimale" aria-pressed="false">Vista minimal</button><details class="impostazioni" id="impostazioni">
+  <nav class="menu-gioco" aria-label="Menu del gioco"><button type="button" id="missioni-apri" aria-haspopup="dialog">Missioni</button><button type="button" id="negozio-apri" aria-haspopup="dialog">Negozio</button><button type="button" id="trofei-apri" aria-haspopup="dialog">Trofei</button><button type="button" id="frasario-apri" aria-haspopup="dialog">Frasario</button><button type="button" id="classifica-apri" aria-haspopup="dialog">Record</button><button type="button" id="online-apri" aria-haspopup="dialog">Classifica</button><button type="button" id="minimale" aria-pressed="false">Vista minimal</button><details class="impostazioni" id="impostazioni">
     <summary aria-label="Impostazioni">Impostazioni</summary>
     <div class="imp-pannello" role="group" aria-label="Impostazioni">
       <div class="imp-riga"><span class="imp-et">Stile dei disegni</span><div class="ritmo" id="stili" role="group" aria-label="Stile dei disegni"><button type="button" data-stile="disegno">Disegno</button><button type="button" data-stile="pixel">Pixel</button><button type="button" data-stile="vintage">Vintage</button><button type="button" data-stile="neon">Neon</button><button type="button" data-stile="kawaii">Kawaii</button></div></div>
@@ -143,9 +143,6 @@
   <p class="fine-sotto">Le tue migliori partite</p>
   <p id="classifica-totale"></p>
   <ol class="trofei-lista" id="classifica-lista"></ol>
-  <h3 class="classifica-online-titolo">🌍 Classifica online</h3>
-  <p class="salva-nota" id="classifica-online-nota"></p>
-  <ol class="trofei-lista" id="classifica-online"></ol>
   <div class="fine-azioni"><button type="button" id="classifica-chiudi" class="annaffia">Chiudi</button></div>
 </dialog>
 <dialog id="benvenuto" class="fine benvenuto" aria-labelledby="benvenuto-titolo">
@@ -196,6 +193,13 @@
   </section>
   <p class="salva-nota">Caricare un codice sostituisce i progressi di questo dispositivo. Il codice non è un account: chi lo ha può usarlo, quindi tienilo per te.</p>
   <div class="fine-azioni"><button type="button" id="salvataggio-chiudi" class="scheda-btn">Chiudi</button></div>
+</dialog>
+<dialog id="online" class="fine" aria-labelledby="online-titolo">
+  <h2 id="online-titolo">Classifica online</h2>
+  <p class="fine-sotto">I migliori giardinieri con l'account</p>
+  <p class="salva-nota online-nota" id="classifica-online-nota"></p>
+  <ol class="trofei-lista" id="classifica-online"></ol>
+  <div class="fine-azioni"><button type="button" class="scheda-btn" id="online-aggiorna">Aggiorna</button><button type="button" id="online-chiudi" class="annaffia">Chiudi</button></div>
 </dialog>
 <dialog id="avviso18" class="fine" aria-labelledby="avviso18-titolo">
   <h2 id="avviso18-titolo">Contenuti molto espliciti</h2>

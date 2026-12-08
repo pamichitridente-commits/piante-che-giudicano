@@ -574,8 +574,11 @@ document.getElementById("classifica-apri").addEventListener("click", () => {
   document.getElementById("classifica-totale").textContent = `Punti accumulati in tutto: ${numero(PROG.punti)}`;
   document.getElementById("classifica-lista").innerHTML = righe.map((r, i) => `<li><span>${i + 1}.</span><div><b>${numero(r.punti)} punti</b>${r.giorni} giorni · ${r.ora ? "partita in corso" : r.data}</div></li>`).join("");
   dlgClassifica.showModal();
-  classificaOnline();
 });
+const dlgOnline = document.getElementById("online");
+document.getElementById("online-apri").addEventListener("click", () => { dlgOnline.showModal(); classificaOnline(); });
+document.getElementById("online-aggiorna").addEventListener("click", classificaOnline);
+document.getElementById("online-chiudi").addEventListener("click", () => dlgOnline.close());
 /* i migliori giocatori con l'account: punti totali, controllati dal server */
 async function classificaOnline(){
   const nota = document.getElementById("classifica-online-nota"), lista = document.getElementById("classifica-online");

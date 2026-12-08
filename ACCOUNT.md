@@ -19,5 +19,5 @@ Le regole in `firestore.rules` fanno sì che ognuno legga e scriva solo la propr
 Il piano gratuito di Firebase (Spark) basta ampiamente per una classe o un corso: ogni giocatore scrive una volta al minuto mentre gioca.
 
 ## Classifica online
-Nei «Record personali» c'è la classifica online: soprannome e punti totali dei giocatori con l'account (mai l'email). Il soprannome si cambia in Impostazioni → Account. Le regole di `firestore.rules` accettano in classifica solo i punti della serra salvata nello stesso momento.
+Il pulsante «🌍 Classifica», accanto a «Record», apre la classifica online: soprannome e punti totali dei giocatori con l'account (mai l'email). Il soprannome si cambia in Impostazioni → Account. Le regole di `firestore.rules` accettano in classifica solo i punti della serra salvata nello stesso momento.
 **Ogni volta che `firestore.rules` cambia va ripubblicato** in Firestore → Regole (cancella, incolla, Pubblica). Finché restano le regole vecchie la serra si salva lo stesso, ma la classifica resta vuota.
