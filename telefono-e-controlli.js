@@ -71,7 +71,7 @@ tel.banner.addEventListener("click", () => telefono(true));
 tel.dnd.addEventListener("click", () => { S.dnd = !S.dnd; if (S.dnd) nascondiBanner(); disegnaTel(); salva(); });
 tel.letti.addEventListener("click", () => { S.notifiche = []; S.nonLette = 0; disegnaTel(); salva(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && telAperto && !dlgAperto()) telefono(false); });
-const dlgAperto = () => ["come","scheda","avviso18","trofei","classifica","negozio","missioni","frasario","stile"].some(i => document.getElementById(i).open);
+const dlgAperto = () => ["come","scheda","avviso18","trofei","classifica","negozio","anteprima","missioni","frasario","stile"].some(i => document.getElementById(i).open);
 const orologio = () => { const d = new Date(); tel.ora.textContent = d.getHours() + ":" + due(d.getMinutes()); };
 orologio(); setInterval(orologio, 15000);
 
@@ -304,14 +304,91 @@ document.getElementById("trofei-apri").addEventListener("click", () => {
 document.getElementById("trofei-chiudi").addEventListener("click", () => dlgTrofei.close());
 addEventListener("pagehide", () => { salva(); salvaProg(); });
 setInterval(salvaProg, 5000);
+const PACCHETTI_INFO = [["giungla","🌴 Giungla"],["deserto","🌵 Deserto"],["strane","🪤 Strane e affamate"],["cucina","🌿 Cucina"],["balcone","🌸 Balcone"],["mediterraneo","🫒 Mediterraneo"],["fiori","🌷 Fiori"],["frutteto","🍋 Frutteto"],["esotiche","🌺 Esotiche"]];
+let filtroNeg = "tutte";
+/* ---------- eventi casuali: rispondi con i pulsanti in basso a sinistra ---------- */
+(() => {
+  const el = document.getElementById("evento"), rnd = a => a[Math.floor(Math.random() * a.length)];
+  let attivo = null, attesa = 60 + Math.random() * 40;
+  const vive = () => inSerra().map(x => x.id).filter(sveglia);
+  const acqua = (id, d, tetto) => { const p = S.piante[id], w = ACQUA[id]; p.livello = d < 0 ? Math.max(2, p.livello + d) : Math.min(Math.max(p.livello, tetto === "hi" ? w.hi : 100), p.livello + d); disegnaCard(id); };
+  const scuoti = id => { const c = card(id); if (c){ c.classList.remove("scossa"); void c.offsetWidth; c.classList.add("scossa"); } };
+  const nomeDi = id => PIANTE.find(x => x.id === id).nome;
+  const EVENTI = [
+    {peso:28, ok:"Tratta · 5 🪙", costo:5, nuovo(){ const id = rnd(vive()); return {id, testo:`🐛 Cocciniglie su ${nomeDi(id)}!`, apri:rnd(["Ho qualcosa sulle foglie. Non guardare. Va bene, guarda.","Qualcuno vive sulle mie foglie e non paga l'affitto."])}; },
+      salva(e){ parla(e.id, rnd(["Meglio. Non ringraziarmi. Ringraziami.","Sono di nuovo sola, e finalmente è un sollievo."])); },
+      perde(e){ if (!sveglia(e.id)) return; acqua(e.id, -18); scuoti(e.id); parla(e.id, rnd(["Hanno portato anche i parenti.","Mi stanno bevendo. Letteralmente."])); }},
+    {peso:18, ok:"Abbassa le tende · 8 🪙", costo:8, nuovo(){ return {testo:"🌡️ Ondata di caldo: il terriccio si asciuga in fretta!", id:rnd(vive()), apri:"Qui dentro si cuoce, e non è un modo di dire."}; },
+      salva(e){ parla(e.id, "All'ombra, finalmente. Quasi un clima."); },
+      perde(e){ vive().forEach(id => acqua(id, -10)); parla(e.id, "Mi sto asciugando come un panno steso male."); }},
+    {peso:20, ok:"Scaccia il gatto", costo:0, nuovo(){ return {testo:"🐈 Il gatto è salito sulla mensola.", id:rnd(vive()), apri:"Mi sta fissando. Come si fissa un antipasto."}; },
+      salva(e){ parla(e.id, "Ha capito chi comanda. Non io, ma almeno non lui."); },
+      perde(e){ const id = rnd(vive()); if (!id) return; acqua(id, -12); scuoti(id); parla(id, rnd(["Mi ha fatto un massaggio con la zampa. Ora ho meno acqua.","Ho visto il pavimento da molto vicino e non mi è piaciuto."])); }},
+    {auto:true, peso:17, nuovo(){ return {testo:"🌧️ Dalla finestra aperta entra la pioggia: tutte bevono un po'.", id:rnd(vive()), apri:"Finalmente qualcuno che sa quando serve."}; },
+      applica(e){ vive().forEach(id => acqua(id, 12, "hi")); }},
+    {auto:true, peso:17, nuovo(){ return {testo:"🪙 Sotto un vaso hai trovato 12 monete.", id:rnd(vive()), apri:"Le tenevo io. Per sicurezza. Non mi guardare così."}; },
+      applica(){ S.monete += 12; }}
+  ];
+  function chiudi(accettato){
+    if (!attivo) return;
+    const a = attivo; attivo = null; el.hidden = true; el.innerHTML = "";
+    if (a.ev.auto) return;
+    if (accettato){ if (S.monete < a.ev.costo) return chiudi(false); S.monete -= a.ev.costo; piu("eventi_risolti"); a.ev.salva(a.dati); }
+    else { piu("eventi_ignorati"); a.ev.perde(a.dati); }
+    salva(); aggiornaPrimato && aggiornaPrimato();
+  }
+  function lancia(){
+    if (vive().length < 2) { attesa = 20; return; }
+    const tot = EVENTI.reduce((n, e) => n + e.peso, 0); let r = Math.random() * tot, ev = EVENTI[0];
+    for (const e of EVENTI){ if ((r -= e.peso) < 0){ ev = e; break; } }
+    const dati = ev.nuovo(); attivo = {ev, dati, t: ev.auto ? 5 : 22}; piu("eventi");
+    if (dati.id && sveglia(dati.id)) parla(dati.id, dati.apri);
+    if (ev.auto){ ev.applica(dati); salva(); el.innerHTML = `<p>${dati.testo}</p>`; }
+    else el.innerHTML = `<p>${dati.testo}</p><div><button type="button" class="si" data-e="si" ${S.monete < ev.costo ? "disabled" : ""}>${ev.ok}</button><button type="button" data-e="no">Ignora</button></div>`;
+    el.hidden = false;
+  }
+  el.addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) chiudi(b.dataset.e === "si"); });
+  setInterval(() => {
+    if (inPausa() || S.finita || S.minimale || document.hidden || dlgAperto()) return;
+    if (attivo){ if (--attivo.t <= 0) chiudi(false); return; }
+    if (--attesa <= 0){ lancia(); attesa = 70 + Math.random() * 60; }
+  }, 1000);
+  window.eventoProva = () => { attesa = 0; };
+})();
+/* ---------- battibecchi tra tutte le piante, generati dai nomi ---------- */
+(() => {
+  const T = [
+    ["{b}, hai preso la luce migliore della mensola. Non dico altro.", "Hai appena detto altro.", "Era un modo per dire che l'ho notato."],
+    ["{b}, sposta un po' le foglie: mi tocchi.", "Non ti sto toccando. Sei tu che ti sporgi.", "Dalla tua parte della mensola. Ricordalo."],
+    ["{b}, ti do un consiglio gratis: meno acqua.", "Ho chiesto un consiglio? Non mi pare.", "Appunto, i consigli migliori sono quelli non richiesti."],
+    ["{b}, ho sentito che parli male di me alle spalle.", "Alle spalle? Sei una pianta, le spalle non le hai.", "Era una metafora. Tu non sai cosa sia una metafora."],
+    ["{b}, secondo te chi viene annaffiato di più, io o tu?", "Non faccio la conta. Tu sì, ogni giorno.", "Qualcuno deve pur tenere i conti."],
+    ["{b}, ti sento respirare dalle radici. Potresti farlo più piano?", "Prova tu a fare fotosintesi in silenzio.", "Ci provo da mesi. Sei tu che fai rumore."],
+    ["{b}, scommetto che resisto più di te senza acqua.", "Scommessa inutile: nessuno di noi vuole scoprirlo.", "Io sì. Ho già un piano."],
+    ["{b}, quel verde ti sta bene. Quasi naturale.", "Quasi?", "È un complimento. Accettalo prima che cambi idea."],
+    ["{b}, se qualcuno fa una foto della serra, ti prego, spostati.", "Sono la parte meglio riuscita.", "Lo dici ogni volta, e ogni volta c'è qualcuno che ti crede."],
+    ["{b}, di notte sento che pensi.", "Penso a come annaffiare meno gli altri.", "Allora non dormi mai. Almeno usa bene il tempo."]
+  ];
+  const ids = PIANTE.map(p => p.id), n = ids.length; let k = 0;
+  for (let i = 0; i < n; i++) for (const passo of [3, 8, 13]){
+    const a = ids[i], b = ids[(i + passo) % n]; if (a === b) continue;
+    const nb = PIANTE.find(x => x.id === b).nome, linee = T[k++ % T.length].map(t => t.replace("{b}", nb));
+    DIALOGHI.push([a, b, "n", linee]);
+  }
+})();
 const dlgNegozio = document.getElementById("negozio");
 function disegnaNegozio(){
+  document.getElementById("negozio-filtri").innerHTML = [["tutte","Tutte"],["singole","Singole"]].concat(PACCHETTI_INFO).map(([k, t]) => {
+    const dentro = PIANTE.filter(p => p.pacchetto === k), n = dentro.filter(p => S.extra.includes(p.id)).length;
+    return `<button type="button" class="filtro-neg${filtroNeg === k ? " su" : ""}" data-k="${k}">${t}${dentro.length ? ` ${n}/${dentro.length}` : ""}</button>`;
+  }).join("");
   document.getElementById("negozio-monete").textContent = `Hai 🪙 ${numero(S.monete)} monete`;
-  document.getElementById("negozio-lista").innerHTML = Object.entries(NEGOZIO).sort((a, b) => a[1].prezzo - b[1].prezzo).map(([id, n]) => {
+  document.getElementById("negozio-lista").innerHTML = Object.entries(NEGOZIO).filter(([i]) => { const pk = PIANTE.find(x => x.id === i).pacchetto; return filtroNeg === "tutte" || (filtroNeg === "singole" ? !pk : pk === filtroNeg); }).sort((a, b) => (S.extra.includes(a[0]) - S.extra.includes(b[0])) || a[1].prezzo - b[1].prezzo).map(([id, n]) => {
     const p = PIANTE.find(x => x.id === id), mia = S.extra.includes(id);
-    return `<li><span class="vetrina" style="background-color:${p.tint};background-image:url(${IMG(id)})"></span><div><b>${p.nome}</b>${p.carattere}. ${n.nota}.<small>${n.punti} punti al giorno (una base ne dà 10)</small><button type="button" class="compra" data-id="${id}" ${mia || S.finita || S.monete < n.prezzo ? "disabled" : ""}>${mia ? "Già in serra" : `Compra · ${n.prezzo} 🪙`}</button></div></li>`;
+    return `<li class="${mia ? "mia" : ""}"><button type="button" class="vetrina vetrina-b" data-anteprima="${id}" aria-label="Anteprima di ${p.nome}" style="background-color:${p.tint};background-image:url(${IMG(id)})"></button><div><b>${p.nome}</b><em>${p.carattere}</em>${n.nota}<small>${n.punti} punti/giorno</small><button type="button" class="anteprima-b" data-anteprima="${id}">Anteprima</button><button type="button" class="compra" data-id="${id}" ${mia || S.finita || S.monete < n.prezzo ? "disabled" : ""}>${mia ? "Già in serra" : `Compra · ${n.prezzo} 🪙`}</button></div></li>`;
   }).join("");
 }
+document.getElementById("negozio-filtri").addEventListener("click", e => { const b = e.target.closest(".filtro-neg"); if (!b) return; filtroNeg = b.dataset.k; disegnaNegozio(); });
 document.getElementById("negozio-apri").addEventListener("click", () => { disegnaNegozio(); dlgNegozio.showModal(); dlgNegozio.scrollTop = 0; });
 document.getElementById("negozio-chiudi").addEventListener("click", () => dlgNegozio.close());
 document.getElementById("negozio-lista").addEventListener("click", e => {
@@ -321,6 +398,166 @@ document.getElementById("negozio-lista").addEventListener("click", e => {
   S.monete -= n.prezzo; S.extra.push(id); S.piante[id] = nuovaPianta(id);
   piu("acquisti"); mAgg("compra"); verifica(); salvaProg(); mostraSerra(); disegnaCard(id); aggiornaPrimato(); salva();
   dlgNegozio.close(); parla(id, pesca(id, "base"));
+});
+const CATEG_COSM = [["cappello","🎩 Cappelli d'autore"],["vaso","🏺 Vasi speciali"],["viso","🕶️ Occhiali e maschere"],["pianta","✨ Effetti sulla pianta"]];
+const premiumTutti = () => { const o = []; for (const [t, g] of Object.entries(ACCESSORI)) for (const [v, x] of Object.entries(g.voci)) if (x[2] && x[2].euro) o.push("c:" + t + ":" + v); return o; };
+const premiumDi = (tipo, v) => { const x = ACCESSORI[tipo] && ACCESSORI[tipo].voci[v]; return x && x[2] && x[2].euro ? x[2].euro : 0; };
+const premiumAperto = (tipo, v) => PROG.pacc.includes("c:" + tipo + ":" + v);
+const avutiPremium = () => { const o = {}; for (const k of PROG.pacc) if (k.startsWith("c:")) o[k.slice(2)] = 1; return o; };
+let carrello = new Set(), msgCarrello = "";
+function figuraCosm(tipo, v){
+  return ricorda("cosm|" + tipo + "|" + v + "|" + stileOra(), () => {
+    const a = {_tutti:true}; let vaso; if (tipo === "vaso") vaso = v; else a[tipo] = v;
+    const t = strati("pilea", "equilibrio", vaso);
+    return inUri(foglio(risolvi(t.v + t.c + t.f + t.x, toniVaso(vaso)) + addobbiOra("pilea", a)));
+  });
+}
+function cosmeticiHtml(){
+  let h = `<li class="pacc-titolo"><b>Cosmetici nuovi</b><span>Gli oggetti normali si comprano con le monete in Personalizza. Questi sono extra: premi 📌 su quelli che vuoi, poi compri tutto insieme. Una volta tuoi valgono per tutte le piante.</span></li>`;
+  for (const [tipo, titolo] of CATEG_COSM) {
+    h += `<li class="pacc-titolo"><b>${titolo}</b></li>`;
+    for (const [v, x] of Object.entries(ACCESSORI[tipo].voci)) {
+      if (!(x[2] && x[2].euro)) continue;
+      const k = tipo + ":" + v, mio = premiumAperto(tipo, v), nel = carrello.has(k);
+      h += `<li class="cosm${mio ? " mia" : ""}${nel ? " nel-carrello" : ""}"><button type="button" class="vetrina vetrina-b cosm-fig" data-cosm-anteprima="${k}" aria-label="Ingrandisci ${x[0]}" style="background-color:#e3ebdc;background-image:url(${figuraCosm(tipo, v)})"></button><div><b>${x[0]}</b><small>${euro(x[2].euro)}</small>${mio ? `<button type="button" class="aggiungi" disabled>Già tuo ✓</button>` : `<button type="button" class="pin${nel ? " su" : ""}" data-pin="${k}" aria-pressed="${nel}">${nel ? "📌 Nel carrello" : "📌 Seleziona"}</button>`}</div></li>`;
+    }
+  }
+  return h;
+}
+function aggiornaCarrello(){
+  const b = document.getElementById("carrello-barra"), voci = [...carrello].filter(k => { const [t, v] = k.split(":"); return !premiumAperto(t, v); });
+  if (voci.length !== carrello.size) carrello = new Set(voci);
+  b.hidden = vistaNeg !== "cosmetici";
+  if (!voci.length) { b.innerHTML = `<span class="car-vuoto">🛒 Carrello vuoto: premi 📌 sugli oggetti che ti piacciono.</span>`; return; }
+  const tot = voci.reduce((s, k) => { const [t, v] = k.split(":"); return s + premiumDi(t, v); }, 0);
+  b.innerHTML = `<div class="car-elenco">${voci.map(k => { const [t, v] = k.split(":"); return `<span class="car-voce">${ACCESSORI[t].voci[v][0]} <i>${euro(premiumDi(t, v))}</i> <button type="button" data-togli="${k}" aria-label="Togli dal carrello">✕</button></span>`; }).join("")}</div><div class="car-fine"><b>Totale ${euro(tot)}</b><span>${voci.length} ${voci.length === 1 ? "oggetto" : "oggetti"}</span><button type="button" class="svuota" data-svuota="1">Svuota</button><button type="button" class="sblocca" data-acquista="1">Acquista · ${euro(tot)}</button></div>${msgCarrello ? `<p class="pacc-msg">${msgCarrello}</p>` : ""}`;
+}
+document.getElementById("carrello-barra").addEventListener("click", e => {
+  const t = e.target.closest("[data-togli]"); if (t) { carrello.delete(t.dataset.togli); msgCarrello = ""; disegnaNegozio(); return; }
+  if (e.target.closest("[data-svuota]")) { carrello.clear(); msgCarrello = ""; disegnaNegozio(); return; }
+  if (e.target.closest("[data-acquista]")) { msgCarrello = "I pagamenti veri non sono ancora attivi. Per provare gli oggetti aggiungi <code>?sblocca=cosmetici</code> all'indirizzo della pagina."; aggiornaCarrello(); }
+});
+document.getElementById("negozio-lista").addEventListener("click", e => {
+  const p = e.target.closest("[data-pin]");
+  if (p) { const k = p.dataset.pin; carrello.has(k) ? carrello.delete(k) : carrello.add(k); msgCarrello = ""; const y = document.getElementById("negozio").scrollTop; disegnaNegozio(); document.getElementById("negozio").scrollTop = y; return; }
+  const z = e.target.closest("[data-cosm-anteprima]"); if (z) { const [t, v] = z.dataset.cosmAnteprima.split(":"); apriAnteprimaCosm(t, v); }
+});
+const ASSEGNA = {
+  giungla:["alocasia","anthurium","strelitzia","monstera","begonia-rex","zamioculcas"],
+  deserto:["echeveria","haworthia","crassula","aloe","lithops","sansevieria"],
+  strane:["drosera","sarracenia","tillandsia","venere","nepenthes","mimosa"],
+  cucina:["rosmarino","menta","salvia","peperoncino"],
+  balcone:["geranio","violetta","ciclamino","poinsettia"],
+  mediterraneo:["origano","alloro","oleandro","lavanda"],
+  fiori:["giglio","rosa","tulipano","ortensia","calla","girasole","orchidea-nera"],
+  frutteto:["limone","fragola","pomodoro"],
+  esotiche:["ibisco","palma","clorofito","bambu","bonsai","cactus-natale"]
+};
+const PACC_INFO = {giungla:["Giungla","🌴",3.49],deserto:["Deserto","🌵",3.49],strane:["Strane e affamate","🪤",3.49],cucina:["Cucina","🌿",2.49],balcone:["Balcone","🌸",2.49],mediterraneo:["Mediterraneo","🫒",2.49],fiori:["Fiori","🌷",3.99],frutteto:["Frutteto","🍋",1.99],esotiche:["Esotiche","🌺",3.49]};
+const PACC_TUTTO = 14.99;
+for (const k in ASSEGNA) for (const id of ASSEGNA[k]) { const p = PIANTE.find(x => x.id === id); if (p) p.pacchetto = k; }
+PROG.pacc = Array.isArray(PROG.pacc) ? PROG.pacc : [];
+(function(){ try { const m = /[?&]sblocca=([a-z,]+)/.exec(location.search); if (m) { for (const k of m[1].split(",")) { if (k === "cosmetici") premiumTutti().forEach(z => { if (!PROG.pacc.includes(z)) PROG.pacc.push(z); }); else if (k === "tutto") Object.keys(ASSEGNA).forEach(z => { if (!PROG.pacc.includes(z)) PROG.pacc.push(z); }); else if (ASSEGNA[k] && !PROG.pacc.includes(k)) PROG.pacc.push(k); } salvaProg(); } } catch (e) {} })();
+const euro = n => n.toFixed(2).replace(".", ",") + " €";
+let vistaNeg = "monete", msgPacc = "";
+disegnaNegozio = function(){
+  document.getElementById("negozio-monete").textContent = `Hai 🪙 ${numero(S.monete)} monete`;
+  document.getElementById("negozio-filtri").innerHTML = [["monete","🪙 Piante a monete"],["pacchetti","💶 Pacchetti di piante"],["cosmetici","✨ Cosmetici"]].map(([k, t]) => `<button type="button" class="filtro-neg${vistaNeg === k ? " su" : ""}" data-k="${k}">${t}</button>`).join("");
+  const lista = document.getElementById("negozio-lista");
+  document.getElementById("carrello-barra").hidden = vistaNeg !== "cosmetici";
+  if (vistaNeg === "monete") {
+    lista.innerHTML = Object.entries(NEGOZIO).filter(([id]) => !PIANTE.find(x => x.id === id).pacchetto).sort((a, b) => (S.extra.includes(a[0]) - S.extra.includes(b[0])) || a[1].prezzo - b[1].prezzo).map(([id, n]) => {
+      const p = PIANTE.find(x => x.id === id), mia = S.extra.includes(id);
+      return `<li class="${mia ? "mia" : ""}"><button type="button" class="vetrina vetrina-b" data-anteprima="${id}" aria-label="Anteprima di ${p.nome}" style="background-color:${p.tint};background-image:url(${IMG(id)})"></button><div><b>${p.nome}</b><em>${p.carattere}</em>${n.nota}<small>${n.punti} punti/giorno</small><button type="button" class="anteprima-b" data-anteprima="${id}">Anteprima</button><button type="button" class="compra" data-id="${id}" ${mia || S.finita || S.monete < n.prezzo ? "disabled" : ""}>${mia ? "Già in serra" : `Compra · ${n.prezzo} 🪙`}</button></div></li>`;
+    }).join("");
+    return;
+  }
+  if (vistaNeg === "cosmetici"){ lista.innerHTML = cosmeticiHtml(); aggiornaCarrello(); return; }
+  const tuttoMio = Object.keys(ASSEGNA).every(k => PROG.pacc.includes(k));
+  const somma = Object.keys(PACC_INFO).reduce((s, k) => s + PACC_INFO[k][2], 0);
+  let h = `<li class="pacc"><div class="pacc-testa"><b>🎁 Tutto il giardino</b><span>Tutti i ${Object.keys(ASSEGNA).length} pacchetti insieme: ${euro(PACC_TUTTO)} invece di ${euro(somma)}</span><button type="button" class="sblocca" data-k="tutto" ${tuttoMio ? "disabled" : ""}>${tuttoMio ? "Già tuo ✓" : `Sblocca tutto · ${euro(PACC_TUTTO)}`}</button></div>${msgPacc && msgPacc.k === "tutto" ? `<p class="pacc-msg">${msgPacc.t}</p>` : ""}</li>`;
+  for (const k of Object.keys(ASSEGNA)) {
+    const [nome, em, prezzo] = PACC_INFO[k], mio = PROG.pacc.includes(k);
+    h += `<li class="pacc"><div class="pacc-testa"><b>${em} ${nome}</b><span>${ASSEGNA[k].length} piante · ${euro(prezzo)}</span><button type="button" class="sblocca" data-k="${k}" ${mio ? "disabled" : ""}>${mio ? "Già tuo ✓" : `Sblocca · ${euro(prezzo)}`}</button></div>${msgPacc && msgPacc.k === k ? `<p class="pacc-msg">${msgPacc.t}</p>` : ""}<div class="pacc-piante">${ASSEGNA[k].map(id => {
+      const p = PIANTE.find(x => x.id === id), inSerra = S.extra.includes(id);
+      return `<div class="pz"><button type="button" class="vetrina vetrina-b" data-anteprima="${id}" aria-label="Anteprima di ${p.nome}" style="background-color:${p.tint};background-image:url(${IMG(id)})"></button><b>${p.nome}</b><button type="button" class="anteprima-b" data-anteprima="${id}">Anteprima</button>${mio ? `<button type="button" class="aggiungi" data-id="${id}" ${inSerra || S.finita ? "disabled" : ""}>${inSerra ? "In serra" : "Aggiungi"}</button>` : `<small>🔒</small>`}</div>`;
+    }).join("")}</div></li>`;
+  }
+  lista.innerHTML = h;
+};
+document.getElementById("negozio-filtri").addEventListener("click", e => { const b = e.target.closest(".filtro-neg"); if (!b) return; vistaNeg = b.dataset.k; msgPacc = ""; disegnaNegozio(); });
+document.getElementById("negozio-lista").addEventListener("click", e => {
+  const s = e.target.closest(".sblocca");
+  if (s) { msgPacc = {k:s.dataset.k, t:"I pagamenti veri non sono ancora attivi. Per provare il pacchetto aggiungi <code>?sblocca=" + s.dataset.k + "</code> all'indirizzo della pagina."}; disegnaNegozio(); return; }
+  const a = e.target.closest(".aggiungi"); if (!a) return;
+  const id = a.dataset.id;
+  if (S.finita || S.extra.includes(id)) return;
+  S.extra.push(id); S.piante[id] = nuovaPianta(id);
+  piu("acquisti"); mAgg("compra"); verifica(); salvaProg(); mostraSerra(); disegnaCard(id); aggiornaPrimato(); salva();
+  disegnaNegozio();
+});
+const dlgAnt = document.getElementById("anteprima");
+let antId = null, antStato = "equilibrio", antStile = null;
+const ANT_STATI = [["equilibrio","Contenta"],["assetata","Assetata"],["annegata","Annegata"],["secco","Morta"]];
+function figuraStile(id, umore, stile){
+  const prec = PROG.stile;
+  try { PROG.stile = stile; const t = strati(id, umore, undefined); return inUri(foglio(risolvi(t.v + t.c + t.f + t.x, toniVaso(undefined)))); }
+  finally { PROG.stile = prec; }
+}
+function disegnaAnteprima(){
+  const id = antId, p = PIANTE.find(x => x.id === id), n = NEGOZIO[id], stile = antStile || stileOra();
+  document.getElementById("ant-titolo").textContent = p.nome;
+  document.getElementById("ant-sotto").textContent = `${p.carattere} · ${p.latino}`;
+  const g = document.getElementById("ant-grande");
+  g.style.backgroundColor = p.tint; g.style.backgroundImage = `url(${figuraStile(id, antStato, stile)})`; g.setAttribute("aria-label", `${p.nome}, anteprima: ${ANT_STATI.find(s => s[0] === antStato)[1]}`);
+  document.getElementById("ant-stati").innerHTML = ANT_STATI.map(([k, t]) => `<button type="button" class="ant-st${antStato === k ? " su" : ""}" data-k="${k}"><span style="background-color:${p.tint};background-image:url(${figuraStile(id, k, stile)})"></span>${t}</button>`).join("");
+  document.getElementById("ant-stili").innerHTML = Object.entries(NOMI_STILE).map(([k, t]) => `<button type="button" class="filtro-neg${stile === k ? " su" : ""}" data-k="${k}">${t}</button>`).join("");
+  const prima = t => (t || "").split(/[:.(;]/)[0].trim();
+  const sicura = /non tossic|non è tossic|innocu|sicur/i.test(p.tox || "");
+  const chip = [["🌱 " + prima(p.diff), ""], [sicura ? "🐾 Sicura per cani e gatti" : "⚠️ Tossica per cani e gatti", sicura ? "" : "ant-chip-avv"], [`⭐ ${n.punti} punti al giorno`, ""]];
+  document.getElementById("ant-scheda").innerHTML = chip.filter(c => c[0].length > 3).map(c => `<span class="ant-chip ${c[1]}">${c[0]}</span>`).join("") +
+    `<details class="ant-piu"><summary>Più dettagli</summary><dl>${[["Origine", p.origine], ["Luce", p.luce], ["Acqua", p.acqua], ["Temperatura", p.temp], ["Animali", p.tox]].filter(r => r[1]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></details>`;
+  const frasi = [pesca(id, "base"), pesca(id, "base"), pesca(id, "sete")].filter((f, i, a) => a.indexOf(f) === i);
+  document.getElementById("ant-battute").innerHTML = `<b>Cosa dice</b>` + frasi.map(f => `<p class="ant-fumetto">“${f}”</p>`).join("");
+  const pk = p.pacchetto, mio = S.extra.includes(id);
+  let az;
+  if (!pk) az = `<button type="button" class="compra ant-compra" data-id="${id}" ${mio || S.finita || S.monete < n.prezzo ? "disabled" : ""}>${mio ? "Già in serra" : `Compra · ${n.prezzo} 🪙`}</button>`;
+  else if (PROG.pacc.includes(pk)) az = `<button type="button" class="aggiungi ant-aggiungi" data-id="${id}" ${mio || S.finita ? "disabled" : ""}>${mio ? "In serra" : "Aggiungi alla serra"}</button>`;
+  else az = `<span class="ant-blocco">Fa parte del pacchetto ${PACC_INFO[pk][1]} ${PACC_INFO[pk][0]} (${euro(PACC_INFO[pk][2])})</span>`;
+  document.getElementById("ant-azione").innerHTML = az;
+}
+function apriAnteprima(id){ antId = id; antStato = "equilibrio"; antStile = null; disegnaAnteprima(); dlgAnt.showModal(); dlgAnt.scrollTop = 0; }
+dlgAnt.addEventListener("click", e => {
+  if (e.target === dlgAnt || e.target.id === "ant-chiudi") { dlgAnt.close(); return; }
+  const st = e.target.closest(".ant-st"); if (st) { antStato = st.dataset.k; disegnaAnteprima(); return; }
+  const sl = e.target.closest("#ant-stili .filtro-neg"); if (sl) { antStile = sl.dataset.k; disegnaAnteprima(); return; }
+  const c = e.target.closest(".ant-compra");
+  if (c) { const id = c.dataset.id, n = NEGOZIO[id]; if (S.finita || S.extra.includes(id) || S.monete < n.prezzo) return;
+    S.monete -= n.prezzo; S.extra.push(id); S.piante[id] = nuovaPianta(id);
+    piu("acquisti"); mAgg("compra"); verifica(); salvaProg(); mostraSerra(); disegnaCard(id); aggiornaPrimato(); salva();
+    dlgAnt.close(); disegnaNegozio(); dlgNegozio.close(); parla(id, pesca(id, "base")); return; }
+  const a = e.target.closest(".ant-aggiungi");
+  if (a) { const id = a.dataset.id; if (S.finita || S.extra.includes(id)) return;
+    S.extra.push(id); S.piante[id] = nuovaPianta(id);
+    piu("acquisti"); mAgg("compra"); verifica(); salvaProg(); mostraSerra(); disegnaCard(id); aggiornaPrimato(); salva();
+    disegnaAnteprima(); disegnaNegozio(); }
+});
+document.getElementById("negozio-lista").addEventListener("click", e => {
+  const v = e.target.closest("[data-anteprima]"); if (v) apriAnteprima(v.dataset.anteprima);
+});
+/* ingrandimento di un cosmetico */
+function apriAnteprimaCosm(tipo, v){
+  const k = tipo + ":" + v, x = ACCESSORI[tipo].voci[v], mio = premiumAperto(tipo, v), nel = carrello.has(k);
+  document.getElementById("ant-titolo").textContent = x[0];
+  document.getElementById("ant-sotto").textContent = `${euro(x[2].euro)} · vale per tutte le piante`;
+  const g = document.getElementById("ant-grande"); g.style.backgroundColor = "#e3ebdc"; g.style.backgroundImage = `url(${figuraCosm(tipo, v)})`;
+  for (const i of ["ant-stati", "ant-stili", "ant-battute", "ant-scheda"]) document.getElementById(i).innerHTML = "";
+  document.getElementById("ant-azione").innerHTML = mio ? `<span class="ant-blocco">Già tuo ✓</span>` : `<button type="button" class="pin ant-pin${nel ? " su" : ""}" data-pin-ant="${k}">${nel ? "📌 Nel carrello (togli)" : "📌 Aggiungi al carrello"}</button>`;
+  dlgAnt.showModal();
+}
+dlgAnt.addEventListener("click", e => {
+  const p = e.target.closest("[data-pin-ant]"); if (!p) return;
+  const k = p.dataset.pinAnt; carrello.has(k) ? carrello.delete(k) : carrello.add(k); dlgAnt.close(); disegnaNegozio();
 });
 const dlgClassifica = document.getElementById("classifica");
 document.getElementById("classifica-apri").addEventListener("click", () => {

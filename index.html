@@ -17,7 +17,7 @@
   <div class="dentro">
     <div>
       <h1>Le piante che giudicano</h1>
-      <p class="sotto">Un sito interattivo per conoscere ventisei piante da vaso, dieci subito e sedici da conquistare: specie vere, schede di coltivazione vere, caratteri decisamente inventati.</p>
+      <p class="sotto">Un sito interattivo per conoscere cinquantanove piante da vaso, dieci subito e quarantanove da conquistare: specie vere, schede di coltivazione vere, caratteri decisamente inventati.</p>
       <p class="avviso">Attenzione: è fatto apposta per essere un po' frustrante. Hanno sempre sete, si lamentano, ti scrivono e ti giudicano. Riuscirai a non farle morire tutte?</p>
     </div>
     <button type="button" id="come-apri" class="regole-apri" aria-haspopup="dialog">Come si gioca <span>Leggi le regole</span></button>
@@ -25,38 +25,34 @@
 </header>
 
 <div class="comandi">
-  <nav class="filtri" id="filtri" aria-label="Filtra per famiglia"></nav>
   <div class="regia">
-    <span class="giorno" id="giorno">Giorno 1</span>
     <button type="button" class="tasto-pausa" id="pausa" aria-pressed="false" aria-label="Metti in pausa" title="Metti in pausa">
       <svg class="ico-pausa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
       <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>
     </button>
+    <span class="giorno" id="giorno">Giorno 1</span>
     <div class="ritmo" id="ritmo" role="group" aria-label="Velocità del tempo nella serra">
       <button type="button" data-ritmo="lenta">Lenta</button><button type="button" data-ritmo="normale">Normale</button><button type="button" data-ritmo="veloce">Veloce</button>
     </div>
-    <div class="ritmo" id="stili" role="group" aria-label="Stile dei disegni"><button type="button" data-stile="disegno">Disegno</button><button type="button" data-stile="pixel">Pixel</button><button type="button" data-stile="acquerello">Acquerello</button></div>
-    <button type="button" class="ricomincia" id="ricomincia">Ricomincia</button>
-    <div class="tono">
-      <span id="tono-etichetta">Tono delle piante</span>
+    
+    <div class="stato-gioco"><p class="primato" id="borsa"></p><p class="primato" id="primato"></p></div>
+  </div>
+  <nav class="menu-gioco" aria-label="Menu del gioco"><button type="button" id="missioni-apri" aria-haspopup="dialog">Missioni</button><button type="button" id="negozio-apri" aria-haspopup="dialog">Negozio</button><button type="button" id="trofei-apri" aria-haspopup="dialog">Trofei</button><button type="button" id="frasario-apri" aria-haspopup="dialog">Frasario</button><button type="button" id="classifica-apri" aria-haspopup="dialog">Record personali</button><button type="button" id="minimale" aria-pressed="false">Vista minimal</button></nav>
+  <details class="impostazioni" id="impostazioni">
+    <summary>Impostazioni: stile, tono, 18+, ricomincia</summary>
+    <div class="imp-riga"><span>Stile dei disegni</span><div class="ritmo" id="stili" role="group" aria-label="Stile dei disegni"><button type="button" data-stile="disegno">Disegno</button><button type="button" data-stile="pixel">Pixel</button><button type="button" data-stile="acquerello">Acquerello</button></div>
+    </div>
+    <div class="tono imp-riga"><span id="tono-etichetta">Tono delle piante</span>
       <div class="ritmo" id="tono" role="group" aria-labelledby="tono-etichetta">
         <button type="button" data-tono="tranquillo" title="Più rilassate e gentili">Tranquillo</button><button type="button" data-tono="normale" title="Ironiche e giudicanti">Normale</button><button type="button" data-tono="pungente" title="Umorismo nero e fuori luogo">Pungente</button>
       </div>
       <button type="button" class="pill-18" id="esplicito" aria-pressed="false">Senza filtri 18+</button>
-    </div>
-  </div>
 </div>
-<div class="barra-gioco">
-  <button type="button" id="minimale" aria-pressed="false">Vista minimal</button>
-  <button type="button" id="missioni-apri" aria-haspopup="dialog">Missioni</button>
-  <button type="button" id="frasario-apri" aria-haspopup="dialog">Frasario</button>
-  <button type="button" id="trofei-apri" aria-haspopup="dialog">Trofei</button>
-  <button type="button" id="negozio-apri" aria-haspopup="dialog">Negozio</button>
-  <button type="button" id="classifica-apri" aria-haspopup="dialog">Record personali</button>
-  <p class="primato" id="borsa"></p>
-  <p class="primato" id="primato"></p>
+    <div class="imp-riga"><button type="button" class="ricomincia" id="ricomincia">Ricomincia</button></div>
+  </details>
 </div>
 <div class="minima" id="minima" aria-label="Serra in vista minimal"></div>
+<nav class="filtri" id="filtri" aria-label="Filtra per famiglia"></nav>
 <div class="premio" id="premio" role="status" hidden></div>
 <p class="nascosto" id="annuncio" aria-live="polite"></p>
 <main class="scaffale" id="scaffale" aria-label="Scaffale della serra"></main>
@@ -76,7 +72,7 @@
         <li>Ogni annaffiatura costa 1 moneta, ripiantare ne costa 10. Le monete arrivano col passare dei giorni.</li>
         <li>I punti crescono con le piante in equilibrio e si moltiplicano per la velocità: Lenta ×1,5, Normale ×1, Veloce ×0,5. Ogni 10 giorni senza lutti aggiungono il 10%, fino al doppio.</li>
         <li>Ogni tanto due piante litigano o spettegolano (con Normale o Pungente, nella vista completa).</li>
-        <li>Nel Negozio puoi comprare con le monete sedici piante extra: più difficili o particolari, danno più punti.</li>
+        <li>Nel Negozio puoi comprare con le monete quarantanove piante extra: più difficili o particolari, danno più punti.</li>
         <li>La vista minimal mostra solo foto, barra dell'acqua e un tasto: annaffia, pota (✂) o riattiva (🚫).</li>
         <li>Drena (15 monete) toglie acqua dal terriccio. Se è già a zero, secca la pianta del tutto.</li>
         <li>Dopo 50 giorni una pianta va potata (3 monete), altrimenti rende metà dei punti.</li>
@@ -84,7 +80,7 @@
         <li>Ogni giorno ci sono 5 missioni con punti, monete e frasi nuove. Nel Frasario le fai dire alle piante.</li>
         <li>Con Personalizza metti occhiali, papillon, colore al vaso e, sotto Natale, le lucine.</li>
         <li>Con Normale o Pungente puoi attivare anche "Senza filtri 18+": parolacce e doppi sensi, molto espliciti.</li>
-      </ul>
+      <li>Ogni tanto succede qualcosa (cocciniglie, caldo, il gatto): in basso a sinistra compaiono i pulsanti per rispondere.</li></ul>
   <div class="fine-azioni"><button type="button" id="come-chiudi" class="annaffia">Ho capito</button></div>
 </dialog>
 <dialog id="scheda" aria-labelledby="scheda-nome"></dialog>
@@ -108,19 +104,38 @@
   <ul class="trofei-lista" id="frasario-lista"></ul>
   <div class="fine-azioni"><button type="button" id="frasario-chiudi" class="annaffia">Chiudi</button></div>
 </dialog>
+<div id="evento" role="alert" hidden></div>
 <dialog id="stile" class="fine" aria-labelledby="stile-titolo">
-  <h2 id="stile-titolo">Personalizza</h2>
-  <div class="anteprima"><div class="vetro"></div>
+  <div class="anteprima"><h2 id="stile-titolo">Personalizza</h2><div class="vetro"></div>
   <p class="fine-sotto" id="stile-monete"></p>
   <div id="stile-prova" class="prova" hidden></div></div>
+  <div id="stile-tab" role="tablist" aria-label="Cosa vuoi cambiare"></div>
   <div id="stile-scelte"></div>
   <div class="fine-azioni"><button type="button" id="stile-chiudi" class="annaffia">Chiudi</button></div>
+</dialog>
+<dialog id="anteprima" class="fine anteprima" aria-labelledby="ant-titolo">
+  <h2 id="ant-titolo"></h2>
+  <p class="fine-sotto" id="ant-sotto"></p>
+  <div class="ant-corpo">
+    <div class="ant-fig">
+      <div class="ant-grande" id="ant-grande" role="img"></div>
+      <div class="ant-stati" id="ant-stati"></div>
+      <div class="ant-stili" id="ant-stili"></div>
+    </div>
+    <div class="ant-info">
+      <div class="ant-battute" id="ant-battute"></div>
+      <div id="ant-scheda"></div>
+    </div>
+  </div>
+  <div class="fine-azioni"><span id="ant-azione"></span><button type="button" id="ant-chiudi" class="annaffia">Chiudi</button></div>
 </dialog>
 <dialog id="negozio" class="fine" aria-labelledby="negozio-titolo">
   <h2 id="negozio-titolo">Negozio</h2>
   <p class="fine-sotto" id="negozio-monete"></p>
   <p>Le piante comprate valgono per la partita in corso. Rendono più punti, ma se muoiono interrompono la serie.</p>
+  <div id="negozio-filtri" class="filtri-neg"></div>
   <ul class="trofei-lista" id="negozio-lista"></ul>
+  <div class="carrello-barra" id="carrello-barra" hidden></div>
   <div class="fine-azioni"><button type="button" id="negozio-chiudi" class="annaffia">Chiudi</button></div>
 </dialog>
 <dialog id="classifica" class="fine" aria-labelledby="classifica-titolo">

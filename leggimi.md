@@ -42,3 +42,15 @@ Ogni scheda ha il pulsante Personalizza. Gli oggetti non ancora comprati si **pr
 ## Aggiungere una pianta
 Oltre a scheda e frasi servono il disegno (`DISEGNI`) e gli strati pixel (`PIXEL`) in `immagini.js`, i punti d'aggancio degli accessori in
 `accessori.js` (`GEO`) e due frasi in `frasi-sbloccabili.js`.
+
+## Eventi casuali e battibecchi
+- Ogni 70-130 secondi di gioco (mai in pausa o con una finestra aperta) succede un evento: cocciniglie, ondata di caldo,
+  gatto sulla mensola (si risponde con i pulsanti in basso a sinistra, altrimenti la pianta perde acqua),
+  pioggia e monete trovate (automatici). Codice in `eventi` dentro `js/` (cerca `EVENTI`).
+- I dialoghi tra piante sono stati estesi: 10 battibecchi generati con i nomi, per quasi tutte le coppie (cerca `battibecchi`).
+- Negozio e liste (trofei, missioni, frasario) sono in griglia per scorrere meno.
+
+## Le sei piante nuove (negozio)
+Zamioculcas, Cactus di Natale, Begonia rex, Bambù della fortuna, Ortensia, Calla.
+Schede, acqua, prezzi e frasi: `v10/nuove_piante.py` (ogni riga è un dato); disegni: `v10/disegna.py` (funzioni delle chiome).
+Nella versione senza build basta cercare i nomi in `js/piante.js` e `js/immagini.js`.

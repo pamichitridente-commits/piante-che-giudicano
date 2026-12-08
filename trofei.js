@@ -49,7 +49,7 @@ const TROFEI = [
  ["sfortuna","🐈‍⬛","Sette anni di guai","Il quadrifoglio muore 7 volte.",7,() => conta("quadrifoglio:secco") + conta("quadrifoglio:annegata")],
  ["permalosa","🙈","Non ti parlo più","La sensitiva muore 20 volte.",20,() => conta("mimosa:secco") + conta("mimosa:annegata")],
  ["suocera","💔","Divorzio in vista","La suocera muore 12 volte.",12,() => conta("sansevieria:secco") + conta("sansevieria:annegata")],
- ["autopsia2","🧪","Medico legale","Ognuna delle 26 piante è morta almeno una volta.",26,() => PIANTE.filter(x => conta(x.id + ":secco") + conta(x.id + ":annegata")).length]
+ ["autopsia2","🧪","Medico legale","Ognuna delle 59 piante è morta almeno una volta.",59,() => PIANTE.filter(x => conta(x.id + ":secco") + conta(x.id + ":annegata")).length]
 ];
 /* giorni di vita della pianta in questa serra */
 function eta(id){
