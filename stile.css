@@ -536,3 +536,4 @@ button.regole-apri span::after{content:" ›"}
 .pin{font:600 16px Figtree,system-ui,sans-serif;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:inherit;cursor:pointer;width:100%}
 .pin.su{background:var(--ink);color:var(--bg)}
 .nel-carrello{outline:3px solid #2f6f9f}
+body[data-stile=disegno] .pianta>.disegno{filter:url(#adesivo)}
