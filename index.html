@@ -37,19 +37,17 @@
     
     <div class="stato-gioco"><p class="primato" id="borsa"></p><p class="primato" id="primato"></p></div>
   </div>
-  <nav class="menu-gioco" aria-label="Menu del gioco"><button type="button" id="missioni-apri" aria-haspopup="dialog">Missioni</button><button type="button" id="negozio-apri" aria-haspopup="dialog">Negozio</button><button type="button" id="trofei-apri" aria-haspopup="dialog">Trofei</button><button type="button" id="frasario-apri" aria-haspopup="dialog">Frasario</button><button type="button" id="classifica-apri" aria-haspopup="dialog">Record personali</button><button type="button" id="minimale" aria-pressed="false">Vista minimal</button></nav>
-  <details class="impostazioni" id="impostazioni">
-    <summary>Impostazioni: stile, tono, 18+, ricomincia</summary>
-    <div class="imp-riga"><span>Stile dei disegni</span><div class="ritmo" id="stili" role="group" aria-label="Stile dei disegni"><button type="button" data-stile="disegno">Disegno</button><button type="button" data-stile="pixel">Pixel</button></div>
-    </div>
-    <div class="tono imp-riga"><span id="tono-etichetta">Tono delle piante</span>
-      <div class="ritmo" id="tono" role="group" aria-labelledby="tono-etichetta">
-        <button type="button" data-tono="tranquillo" title="Più rilassate e gentili">Tranquillo</button><button type="button" data-tono="normale" title="Ironiche e giudicanti">Normale</button><button type="button" data-tono="pungente" title="Umorismo nero e fuori luogo">Pungente</button>
+  <nav class="menu-gioco" aria-label="Menu del gioco"><button type="button" id="missioni-apri" aria-haspopup="dialog">Missioni</button><button type="button" id="negozio-apri" aria-haspopup="dialog">Negozio</button><button type="button" id="trofei-apri" aria-haspopup="dialog">Trofei</button><button type="button" id="frasario-apri" aria-haspopup="dialog">Frasario</button><button type="button" id="classifica-apri" aria-haspopup="dialog">Record personali</button><button type="button" id="minimale" aria-pressed="false">Vista minimal</button><details class="impostazioni" id="impostazioni">
+    <summary aria-label="Impostazioni">Impostazioni</summary>
+    <div class="imp-pannello" role="group" aria-label="Impostazioni">
+      <div class="imp-riga"><span class="imp-et">Stile dei disegni</span><div class="ritmo" id="stili" role="group" aria-label="Stile dei disegni"><button type="button" data-stile="disegno">Disegno</button><button type="button" data-stile="pixel">Pixel</button><button type="button" data-stile="vintage">Vintage</button><button type="button" data-stile="neon">Neon</button><button type="button" data-stile="kawaii">Kawaii</button></div></div>
+      <div class="imp-riga tono"><span class="imp-et" id="tono-etichetta">Tono delle piante</span>
+        <div class="ritmo" id="tono" role="group" aria-labelledby="tono-etichetta"><button type="button" data-tono="tranquillo" title="Più rilassate e gentili">Tranquillo</button><button type="button" data-tono="normale" title="Ironiche e giudicanti">Normale</button><button type="button" data-tono="pungente" title="Umorismo nero e fuori luogo">Pungente</button></div>
       </div>
-      <button type="button" class="pill-18" id="esplicito" aria-pressed="false">Senza filtri 18+</button>
-</div>
-    <div class="imp-riga"><button type="button" class="ricomincia" id="ricomincia">Ricomincia</button></div>
-  </details>
+      <div class="imp-riga"><span class="imp-et">Contenuti</span><div class="imp-18"><button type="button" class="pill-18" id="esplicito" aria-pressed="false">Senza filtri 18+</button><small>Parolacce e doppi sensi espliciti, solo con Normale o Pungente.</small></div></div>
+      <div class="imp-riga imp-fondo"><span class="imp-et">Partita</span><button type="button" class="ricomincia" id="ricomincia">Ricomincia</button></div>
+    </div>
+  </details></nav>
 </div>
 <div class="minima" id="minima" aria-label="Serra in vista minimal"></div>
 <nav class="filtri" id="filtri" aria-label="Filtra per famiglia"></nav>

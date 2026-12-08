@@ -50,12 +50,19 @@ scaffale.innerHTML = PIANTE.map((p, i) => {
 const card = id => scaffale.querySelector(`.card[data-id="${id}"]`);
 
 const nomeDiPianta = id => PIANTE.find(x => x.id === id).nome;
+/* scrive nel DOM solo se il valore è cambiato: il ciclo di gioco gira a ogni fotogramma */
+const metti = (el, prop, v) => { if (el && el[prop] !== v) el[prop] = v; };
+const attr = (el, k, v) => { v = String(v); if (el && el.getAttribute(k) !== v) el.setAttribute(k, v); };
+const larg = (el, v) => { if (el && el.style.width !== v) el.style.width = v; };
+const assente = c => !c || c.classList.contains("assente");
+
 function disegnaMini(id){
-  const m = document.querySelector(`.mini[data-id="${id}"]`), p = S.piante[id], st = statoDi(id);
-  m.dataset.stato = st;
+  const m = document.querySelector(`.mini[data-id="${id}"]`); if (!m || m.classList.contains("assente")) return;
+  const p = S.piante[id], st = statoDi(id);
+  if (m.dataset.stato !== st) m.dataset.stato = st;
   const foto = m.querySelector(".foto"), aspetto = chiaveFigura(id);
   if (foto.dataset.aspetto !== aspetto){ foto.dataset.aspetto = aspetto; foto.style.backgroundImage = `url(${IMG(id)})`; }
-  m.querySelector("b").style.width = Math.min(p.livello, 100) + "%";
+  larg(m.querySelector("b"), Math.round(Math.min(p.livello, 100) * 10) / 10 + "%");
   const taglia = daPotare(id) && st !== "sete" && st !== "assetata";
   m.classList.toggle("gelata", !!p.gelo); m.classList.toggle("da-potare", taglia && !p.gelo);
   const testo = p.gelo ? `Riattiva ${nomeDiPianta(id)}: bloccata` : `${p.morta ? "Ripianta" : taglia ? "Pota" : "Annaffia"} ${nomeDiPianta(id)}: ${ETICHETTE[st]}`;
@@ -63,31 +70,31 @@ function disegnaMini(id){
 }
 function disegnaCard(id){
   disegnaMini(id);
-  const c = card(id), p = S.piante[id], st = statoDi(id);
-  c.dataset.stato = st;
+  const c = card(id); if (assente(c)) return;      /* le piante non ancora in serra non si disegnano */
+  const p = S.piante[id], st = statoDi(id);
+  if (c.dataset.stato !== st) c.dataset.stato = st;
   decora(c.querySelector(".pianta"), id);
   const gelata = !!p.gelo && !p.morta, potare = daPotare(id) && !gelata;
   c.classList.toggle("gelata", gelata);
   const g = c.querySelector(".gelo");
-  g.hidden = !!p.morta; g.setAttribute("aria-pressed", gelata);
+  metti(g, "hidden", !!p.morta); attr(g, "aria-pressed", gelata);
   const tg = gelata ? `Riattiva ${nomeDiPianta(id)}` : `Blocca ${nomeDiPianta(id)}${S.sbloccate.includes(id) ? "" : ` (${COSTO.gelo} monete la prima volta)`}`;
   if (g.title !== tg){ g.title = tg; g.setAttribute("aria-label", tg); }
   const dr = c.querySelector(".drena");
-  dr.disabled = !!p.morta || gelata;
-  const td = !p.morta && p.livello === 0 ? `Secca del tutto · ${COSTO.drena} 🪙` : `Drena · ${COSTO.drena} 🪙`;
-  if (dr.textContent !== td) dr.textContent = td;
-  c.querySelector(".pota").hidden = !potare;
-  c.querySelector(".lapide").textContent = p.morta === "secco" ? (MASCHILI.has(id) ? "Seccato" : "Seccata") : p.morta ? (MASCHILI.has(id) ? "Annegato" : "Annegata") : "";
+  metti(dr, "disabled", !!p.morta || gelata);
+  metti(dr, "textContent", !p.morta && p.livello === 0 ? `Secca del tutto · ${COSTO.drena} 🪙` : `Drena · ${COSTO.drena} 🪙`);
+  metti(c.querySelector(".pota"), "hidden", !potare);
+  metti(c.querySelector(".lapide"), "textContent", p.morta === "secco" ? (MASCHILI.has(id) ? "Seccato" : "Seccata") : p.morta ? (MASCHILI.has(id) ? "Annegato" : "Annegata") : "");
   const b = c.querySelector(".barra"), lv = Math.round(Math.min(p.livello, 100));
-  b.querySelector(".livello").style.width = lv + "%";
-  b.setAttribute("aria-valuenow", lv);
-  b.setAttribute("aria-valuetext", ETICHETTE[st]);
-  c.querySelector(".stato").textContent = gelata ? (MASCHILI.has(id) ? "Bloccato" : "Bloccata") : (p.morta && MASCHILI.has(id)) ? ETICHETTE_M[st] : ETICHETTE[st] + (potare ? " · da potare" : "");
-  c.querySelector(".conta").textContent = p.conta === 1 ? "1 annaffiatura" : p.conta + " annaffiature";
+  larg(b.querySelector(".livello"), lv + "%");
+  attr(b, "aria-valuenow", lv);
+  attr(b, "aria-valuetext", ETICHETTE[st]);
+  metti(c.querySelector(".stato"), "textContent", gelata ? (MASCHILI.has(id) ? "Bloccato" : "Bloccata") : (p.morta && MASCHILI.has(id)) ? ETICHETTE_M[st] : ETICHETTE[st] + (potare ? " · da potare" : ""));
+  metti(c.querySelector(".conta"), "textContent", p.conta === 1 ? "1 annaffiatura" : p.conta + " annaffiature");
   const btn = c.querySelector(".annaffia");
-  btn.disabled = gelata;
-  btn.textContent = p.morta ? `Ripianta · ${COSTO.ripianta} 🪙` : `Annaffia · ${COSTO.acqua} 🪙`;
-  btn.setAttribute("aria-label", (p.morta ? "Ripianta " : "Annaffia ") + PIANTE.find(x => x.id === id).nome);
+  metti(btn, "disabled", gelata);
+  metti(btn, "textContent", p.morta ? `Ripianta · ${COSTO.ripianta} 🪙` : `Annaffia · ${COSTO.acqua} 🪙`);
+  attr(btn, "aria-label", (p.morta ? "Ripianta " : "Annaffia ") + PIANTE.find(x => x.id === id).nome);
 }
 
 const timerFumetto = {}, occupata = {}, riservata = {};

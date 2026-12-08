@@ -1,56 +1,48 @@
 # Le piante che giudicano
 
-Per giocare: apri `index.html` (funziona anche senza server). Da pubblicare: tutta la cartella.
+Per giocare: apri `index.html` (funziona anche senza server). Da pubblicare su GitHub Pages: tutti i file di questa cartella, così come sono (stanno tutti allo stesso livello, non ci sono sottocartelle).
 
-| Cosa vuoi cambiare | File in `js/` |
+Gli script vanno caricati nell'ordine scritto in `index.html`: da `avvio.js` a `inizio.js`.
+
+| Cosa vuoi cambiare | File |
 |---|---|
-| Schede delle piante | `piante.js` |
-| Disegni | `immagini.js` |
+| Schede delle piante | `piante.js`, `stato.js` (le piante aggiunte dopo) |
+| Disegni e stili | `immagini.js` |
 | Frasi normali e dei toni | `frasi-base.js`, `frasi-telefono.js`, `frasi-extra.js` |
 | Frasi esplicite e dialoghi tra piante | `frasi-extra.js` (cerca `ESPLICITE_2` e `DIALOGHI`) |
 | Frasi da sbloccare (pungente, 18+) | `frasi-sbloccabili.js` |
-| Occhiali, papillon, lucine, colori e prezzi | `accessori.js` (cerca `ACCESSORI`, `COLORI_VASO`, `natale`) |
+| Cosmetici, feste e prezzi in monete | `accessori.js` (cerca `ACCESSORI`, `OGGETTI`, `FESTE`, `PREM`) |
+| Negozio, gruppi di piante, anteprima | `telefono-e-controlli.js` (cerca `ASSEGNA`, `PACC_INFO`, `SCONTO_GRUPPO`) |
 | Missioni del giorno e premi | `missioni.js` (cerca `TIPI_MISSIONE`) |
+| Eventi casuali | `missioni.js` e `telefono-e-controlli.js` (cerca `EVENTI`) |
 | Prezzo delle frasi | `frasario-e-stile.js` (`PREZZO_FRASE`) |
 | Battute di drenaggio, potatura, risveglio | `azioni.js` |
-| Costi, drenaggio, potatura, negozio | `stato.js` (`COSTO`, `DRENAGGIO`, `POTATURA`, `NEGOZIO`) |
-| Trofei | `trofei.js` |
-| Aspetto | `css/stile.css` |
+| Costi, drenaggio, potatura, prezzi delle piante | `stato.js` (`COSTO`, `DRENAGGIO`, `POTATURA`, `NEGOZIO`) |
+| Trofei e battibecchi | `trofei.js` |
+| Guardia contro autoclicker, chiusura delle impostazioni | `inizio.js` |
+| Aspetto | `stile.css` |
 
-I file in `js/` vanno caricati nell'ordine scritto in `index.html`.
-
-## I disegni e i tre stili
-Con il selettore accanto alla velocità si sceglie fra **Disegno**, **Pixel** e **Acquerello**;
-la scelta resta salvata nel browser. Non c'è la cartella `img/`: tutto sta in `js/immagini.js`.
-- Disegno: strati vettoriali (vaso, chioma, faccia, dettagli).
+## Gli stili dei disegni
+Dal pulsante ⚙️ Impostazioni si sceglie fra **Disegno**, **Pixel**, **Vintage botanico**, **Neon cyberpunk** e **Kawaii**; la scelta resta salvata nel browser. Non c'è una cartella di immagini: tutto sta in `immagini.js`.
+- Disegno: strati vettoriali (vaso, chioma, faccia, dettagli) con il bordo da adesivo.
 - Pixel: gli stessi strati già convertiti in piccole immagini per ogni stato e colore del vaso.
-- Acquerello: il browser lo ricava al momento dal disegno vettoriale.
+- Vintage, Neon e Kawaii: il browser li ricava dal disegno vettoriale ricolorandolo (`ricolora`) e applicando un filtro (`FILTRI_STILE`). Kawaii aggiunge le guance (`guanciotte`). Gli sfondi delle teche sono in fondo a `stile.css`.
 
-Stato, facce, colore del vaso e accessori valgono per tutti e tre. Piega della chioma (`APPASSITA`)
-e colori degli stati (`TINTE`, per disegno e acquerello) sono in `immagini.js`; gli accessori in
-`accessori.js`, quelli a pixel in `immagini.js` (`addobbiPixel`).
+## Negozio, tutto a monete
+Non ci sono pagamenti in euro. Le piante si comprano una per una con le monete, divise in dieci gruppi (Giungla, Deserto, Strane e affamate, Cucina, Balcone, Mediterraneo, Fiori, Frutteto, Esotiche, Rampicanti e portafortuna). Un gruppo intero costa il 20% in meno delle piante che ti mancano.
+I cosmetici speciali (cappelli d'autore, occhiali, effetti animati, vasi di lusso) si comprano una volta con le monete e valgono per tutte le piante.
 
-## Personalizza, feste e anteprima
-Ogni scheda ha il pulsante Personalizza. Gli oggetti non ancora comprati si **provano** sulla pianta
-(riquadro giallo con «Compra e indossa») e si paga solo alla conferma. Chiudendo la finestra la prova sparisce.
-- Vasi: 10 fantasie e 7 tinte unite. Cappelli, occhiali, viso, collo, "sulla pianta" e "accanto al vaso".
-- Le feste (Natale, Halloween, Carnevale, Pasqua, San Valentino) mostrano i loro oggetti solo nel periodo
-  giusto; si possono provare e comprare in ogni momento. Date in `oggetti.js` (`FESTE`).
-- Per vedere una festa fuori stagione: aggiungi `?data=2026-10-31` all'indirizzo della pagina.
-- Nuovo oggetto: aggiungilo in `ACCESSORI` e disegnalo in `OGGETTI` (`oggetti.js`); a pixel serve la sagoma in `PIXOGG`.
+## Personalizza e feste
+Ogni scheda ha il pulsante Personalizza. Gli oggetti non ancora comprati si provano sulla pianta e si paga solo alla conferma.
+- Farfalle, lucciole, brillantini, bolle, petali, coriandoli, cuoricini, palline e uova sono animati (CSS in fondo a `stile.css`); si fermano se il sistema chiede meno movimento.
+- Le feste mostrano i loro oggetti solo nel periodo giusto. Per vedere una festa fuori stagione: aggiungi `?data=2026-10-31` all'indirizzo.
+- Nuovo oggetto: aggiungilo in `ACCESSORI` e disegnalo in `OGGETTI` (`accessori.js`); in pixel serve la sagoma in `PIXOGG` (`immagini.js`).
 
 ## Aggiungere una pianta
-Oltre a scheda e frasi servono il disegno (`DISEGNI`) e gli strati pixel (`PIXEL`) in `immagini.js`, i punti d'aggancio degli accessori in
-`accessori.js` (`GEO`) e due frasi in `frasi-sbloccabili.js`.
+Oltre a scheda e frasi servono il disegno (`DISEGNI`) e gli strati pixel (`PIXEL`) in `immagini.js`, i punti d'aggancio degli accessori in `accessori.js` (`GEO`), il prezzo in `NEGOZIO` (`stato.js`), il gruppo in `ASSEGNA` e due frasi in `frasi-sbloccabili.js`.
 
-## Eventi casuali e battibecchi
-- Ogni 70-130 secondi di gioco (mai in pausa o con una finestra aperta) succede un evento: cocciniglie, ondata di caldo,
-  gatto sulla mensola (si risponde con i pulsanti in basso a sinistra, altrimenti la pianta perde acqua),
-  pioggia e monete trovate (automatici). Codice in `eventi` dentro `js/` (cerca `EVENTI`).
-- I dialoghi tra piante sono stati estesi: 10 battibecchi generati con i nomi, per quasi tutte le coppie (cerca `battibecchi`).
-- Negozio e liste (trofei, missioni, frasario) sono in griglia per scorrere meno.
+## Prestazioni
+Le schede si ridisegnano solo quando un valore cambia davvero, e le piante non ancora in serra non vengono disegnate finché non le compri.
 
-## Le sei piante nuove (negozio)
-Zamioculcas, Cactus di Natale, Begonia rex, Bambù della fortuna, Ortensia, Calla.
-Schede, acqua, prezzi e frasi: `v10/nuove_piante.py` (ogni riga è un dato); disegni: `v10/disegna.py` (funzioni delle chiome).
-Nella versione senza build basta cercare i nomi in `js/piante.js` e `js/immagini.js`.
+## Sicurezza
+La guardia in `inizio.js` ignora i clic generati da script, le raffiche oltre 12 clic al secondo e i ritmi troppo regolari per una mano (15 secondi di pausa). È una protezione lato browser: chi conosce il codice può aggirarla. Una protezione vera richiede un server, da aggiungere insieme agli account.

@@ -61,7 +61,7 @@ function disegnaStile(){
   if (prova){
     const [nome, prezzo] = ACCESSORI[prova.tipo].voci[prova.v], poco = S.monete < prezzo;
     barra.hidden = false;
-    barra.innerHTML = `<span>Stai provando <b>${nome}</b></span>${premiumDi(prova.tipo, prova.v) ? `<span class="prezzo">✨ ${euro(premiumDi(prova.tipo, prova.v))}</span><button type="button" data-azione="carrello">${carrello.has(prova.tipo + ":" + prova.v) ? "Nel carrello ✓" : "📌 Aggiungi al carrello"}</button>` : `<span class="prezzo">🪙 ${prezzo}${poco ? " · ti mancano " + (prezzo - S.monete) : ""}</span><button type="button" data-azione="compra" ${poco ? "disabled" : ""}>Compra e indossa</button>`}<button type="button" data-azione="annulla">Togli</button>`;
+    barra.innerHTML = `<span>Stai provando <b>${nome}</b></span>${premiumDi(prova.tipo, prova.v) ? `<span class="prezzo">✨ 🪙 ${premiumDi(prova.tipo, prova.v)} · per tutte le piante${S.monete < premiumDi(prova.tipo, prova.v) ? " · ti mancano " + (premiumDi(prova.tipo, prova.v) - S.monete) : ""}</span><button type="button" data-azione="speciale" ${S.monete < premiumDi(prova.tipo, prova.v) ? "disabled" : ""}>Compra e indossa</button>` : `<span class="prezzo">🪙 ${prezzo}${poco ? " · ti mancano " + (prezzo - S.monete) : ""}</span><button type="button" data-azione="compra" ${poco ? "disabled" : ""}>Compra e indossa</button>`}<button type="button" data-azione="annulla">Togli</button>`;
   } else { barra.hidden = true; barra.innerHTML = ""; }
   document.getElementById("stile-tab").innerHTML = Object.keys(ACCESSORI).map(tipo => {
     const n = Object.keys(ACCESSORI[tipo].voci).filter(v => avuti[tipo + ":" + v]).length;
@@ -75,7 +75,7 @@ function disegnaStile(){
       let intest = "";
       if (o.sez && o.sez !== sez){ sez = o.sez; intest = `<p class="sez">${sez}</p>`; }
       const ico = o.festa ? FESTE[o.festa].ico + " " : "", mini = tipo === "vaso" ? `<i style="background-image:url('${miniVaso(v)}')"></i>` : "";
-      return `${intest}<button type="button" data-tipo="${tipo}" data-v="${v}" aria-pressed="${scelto === v && !inProva}" ${inProva ? 'data-prova="1"' : ""}>${mini}${ico}${nome}${mio ? "" : o.euro ? ` · ${euro(o.euro)}` : ` · ${prezzo}`}</button>`;
+      return `${intest}<button type="button" data-tipo="${tipo}" data-v="${v}" aria-pressed="${scelto === v && !inProva}" ${inProva ? 'data-prova="1"' : ""}>${mini}${ico}${nome}${mio ? "" : o.speciale ? ` · ✨ ${o.speciale}` : ` · ${prezzo}`}</button>`;
     }).join("");
     const base = `<button type="button" data-tipo="${tipo}" data-v="" aria-pressed="${!scelto && !(prova && prova.tipo === tipo)}">${tipo === "vaso" ? "Originale" : "Niente"}</button>`;
     const note = feste.map(f => `<p class="festa-nota">${FESTE[f].ico} ${FESTE[f].nome}: ${inFesta(f) ? "in corso, " : "si vede "}${quandoFesta(f)}</p>`).join("");
@@ -97,7 +97,7 @@ function mettiOggetto(id, tipo, v){
 document.getElementById("stile-prova").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || !prova) return;
   const id = stileDi, a = PROG.acc[id] || (PROG.acc[id] = {}); a.avuti = a.avuti || {};
-  if (b.dataset.azione === "carrello"){ carrello.add(prova.tipo + ":" + prova.v); prova = null; ridisegnaStile(); dlgStile.close(); vistaNeg = "cosmetici"; msgCarrello = ""; disegnaNegozio(); dlgNegozio.showModal(); dlgNegozio.scrollTop = 0; return; }
+  if (b.dataset.azione === "speciale"){ if (compraSpeciale(prova.tipo, prova.v)) mettiOggetto(id, prova.tipo, prova.v); prova = null; ridisegnaStile(); return; }
   if (b.dataset.azione === "compra"){
     const prezzo = ACCESSORI[prova.tipo].voci[prova.v][1];
     if (S.monete < prezzo) return;

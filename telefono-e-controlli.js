@@ -233,6 +233,7 @@ function mostraSerra(){
   filtri.innerHTML = cats.map((c, i) => `<button type="button" aria-pressed="${i === 0}" data-cat="${c}">${c}<span>${c === "Tutte" ? mie.length : mie.filter(p => p.cat === c).length}</span></button>`).join("");
   scaffale.querySelectorAll(".card").forEach(c => { c.hidden = false; c.classList.toggle("assente", !ids.has(c.dataset.id)); });
   document.querySelectorAll(".mini").forEach(m => m.classList.toggle("assente", !ids.has(m.dataset.id)));
+  mie.forEach(x => disegnaCard(x.id));   /* disegna chi è appena entrato in serra */
 }
 filtri.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -392,16 +393,14 @@ document.getElementById("negozio-filtri").addEventListener("click", e => { const
 document.getElementById("negozio-apri").addEventListener("click", () => { disegnaNegozio(); dlgNegozio.showModal(); dlgNegozio.scrollTop = 0; });
 document.getElementById("negozio-chiudi").addEventListener("click", () => dlgNegozio.close());
 document.getElementById("negozio-lista").addEventListener("click", e => {
-  const b = e.target.closest(".compra"); if (!b) return;
-  const id = b.dataset.id, n = NEGOZIO[id];
-  if (S.finita || S.extra.includes(id) || S.monete < n.prezzo) return;
-  S.monete -= n.prezzo; S.extra.push(id); S.piante[id] = nuovaPianta(id);
-  piu("acquisti"); mAgg("compra"); verifica(); salvaProg(); mostraSerra(); disegnaCard(id); aggiornaPrimato(); salva();
-  dlgNegozio.close(); parla(id, pesca(id, "base"));
+  const b = e.target.closest(".compra[data-id]"); if (!b) return;
+  const id = b.dataset.id;
+  if (!compraPianta(id)) return;
+  dopoAcquisto([id]); dlgNegozio.close(); parla(id, pesca(id, "base"));
 });
 const CATEG_COSM = [["cappello","🎩 Cappelli d'autore"],["vaso","🏺 Vasi speciali"],["viso","🕶️ Occhiali e maschere"],["pianta","✨ Effetti sulla pianta"]];
-const premiumTutti = () => { const o = []; for (const [t, g] of Object.entries(ACCESSORI)) for (const [v, x] of Object.entries(g.voci)) if (x[2] && x[2].euro) o.push("c:" + t + ":" + v); return o; };
-const premiumDi = (tipo, v) => { const x = ACCESSORI[tipo] && ACCESSORI[tipo].voci[v]; return x && x[2] && x[2].euro ? x[2].euro : 0; };
+const premiumTutti = () => { const o = []; for (const [t, g] of Object.entries(ACCESSORI)) for (const [v, x] of Object.entries(g.voci)) if (x[2] && x[2].speciale) o.push("c:" + t + ":" + v); return o; };
+const premiumDi = (tipo, v) => { const x = ACCESSORI[tipo] && ACCESSORI[tipo].voci[v]; return x && x[2] && x[2].speciale ? x[2].speciale : 0; };
 const premiumAperto = (tipo, v) => PROG.pacc.includes("c:" + tipo + ":" + v);
 const avutiPremium = () => { const o = {}; for (const k of PROG.pacc) if (k.startsWith("c:")) o[k.slice(2)] = 1; return o; };
 let carrello = new Set(), msgCarrello = "";
@@ -412,34 +411,28 @@ function figuraCosm(tipo, v){
     return inUri(foglio(risolvi(t.v + t.c + t.f + t.x, toniVaso(vaso)) + addobbiOra("pilea", a)));
   });
 }
+/* compra un cosmetico speciale: vale per tutte le piante, si paga con le monete */
+function compraSpeciale(tipo, v){
+  const prezzo = premiumDi(tipo, v);
+  if (!prezzo || premiumAperto(tipo, v) || S.monete < prezzo) return false;
+  S.monete -= prezzo; PROG.pacc.push("c:" + tipo + ":" + v); piu("accessori");
+  salvaProg(); salva(); aggiornaPrimato(); return true;
+}
 function cosmeticiHtml(){
-  let h = `<li class="pacc-titolo"><b>Cosmetici nuovi</b><span>Gli oggetti normali si comprano con le monete in Personalizza. Questi sono extra: premi 📌 su quelli che vuoi, poi compri tutto insieme. Una volta tuoi valgono per tutte le piante.</span></li>`;
+  let h = `<li class="pacc-titolo"><b>Cosmetici speciali</b><span>Si comprano una volta con le monete e valgono per tutte le piante. Li indossi da Personalizza.</span></li>`;
   for (const [tipo, titolo] of CATEG_COSM) {
     h += `<li class="pacc-titolo"><b>${titolo}</b></li>`;
     for (const [v, x] of Object.entries(ACCESSORI[tipo].voci)) {
-      if (!(x[2] && x[2].euro)) continue;
-      const k = tipo + ":" + v, mio = premiumAperto(tipo, v), nel = carrello.has(k);
-      h += `<li class="cosm${mio ? " mia" : ""}${nel ? " nel-carrello" : ""}"><button type="button" class="vetrina vetrina-b cosm-fig" data-cosm-anteprima="${k}" aria-label="Ingrandisci ${x[0]}" style="background-color:#e3ebdc;background-image:url(${figuraCosm(tipo, v)})"></button><div><b>${x[0]}</b><small>${euro(x[2].euro)}</small>${mio ? `<button type="button" class="aggiungi" disabled>Già tuo ✓</button>` : `<button type="button" class="pin${nel ? " su" : ""}" data-pin="${k}" aria-pressed="${nel}">${nel ? "📌 Nel carrello" : "📌 Seleziona"}</button>`}</div></li>`;
+      const prezzo = premiumDi(tipo, v); if (!prezzo) continue;
+      const k = tipo + ":" + v, mio = premiumAperto(tipo, v), poco = S.monete < prezzo;
+      h += `<li class="cosm${mio ? " mia" : ""}"><button type="button" class="vetrina vetrina-b cosm-fig" data-cosm-anteprima="${k}" aria-label="Ingrandisci ${x[0]}" style="background-color:#e3ebdc;background-image:url(${figuraCosm(tipo, v)})"></button><div><b>${x[0]}</b><small>${mio ? "Tuo, per tutte le piante" : "Per tutte le piante"}</small>${mio ? `<button type="button" class="aggiungi" disabled>Già tuo ✓</button>` : `<button type="button" class="compra" data-cosm="${k}" ${poco || S.finita ? "disabled" : ""}>${poco ? `Mancano 🪙 ${prezzo - S.monete}` : `Compra 🪙 ${prezzo}`}</button>`}</div></li>`;
     }
   }
   return h;
 }
-function aggiornaCarrello(){
-  const b = document.getElementById("carrello-barra"), voci = [...carrello].filter(k => { const [t, v] = k.split(":"); return !premiumAperto(t, v); });
-  if (voci.length !== carrello.size) carrello = new Set(voci);
-  b.hidden = vistaNeg !== "cosmetici";
-  if (!voci.length) { b.innerHTML = `<span class="car-vuoto">🛒 Carrello vuoto: premi 📌 sugli oggetti che ti piacciono.</span>`; return; }
-  const tot = voci.reduce((s, k) => { const [t, v] = k.split(":"); return s + premiumDi(t, v); }, 0);
-  b.innerHTML = `<div class="car-elenco">${voci.map(k => { const [t, v] = k.split(":"); return `<span class="car-voce">${ACCESSORI[t].voci[v][0]} <i>${euro(premiumDi(t, v))}</i> <button type="button" data-togli="${k}" aria-label="Togli dal carrello">✕</button></span>`; }).join("")}</div><div class="car-fine"><b>Totale ${euro(tot)}</b><span>${voci.length} ${voci.length === 1 ? "oggetto" : "oggetti"}</span><button type="button" class="svuota" data-svuota="1">Svuota</button><button type="button" class="sblocca" data-acquista="1">Acquista · ${euro(tot)}</button></div>${msgCarrello ? `<p class="pacc-msg">${msgCarrello}</p>` : ""}`;
-}
-document.getElementById("carrello-barra").addEventListener("click", e => {
-  const t = e.target.closest("[data-togli]"); if (t) { carrello.delete(t.dataset.togli); msgCarrello = ""; disegnaNegozio(); return; }
-  if (e.target.closest("[data-svuota]")) { carrello.clear(); msgCarrello = ""; disegnaNegozio(); return; }
-  if (e.target.closest("[data-acquista]")) { msgCarrello = "I pagamenti veri non sono ancora attivi. Per provare gli oggetti aggiungi <code>?sblocca=cosmetici</code> all'indirizzo della pagina."; aggiornaCarrello(); }
-});
 document.getElementById("negozio-lista").addEventListener("click", e => {
-  const p = e.target.closest("[data-pin]");
-  if (p) { const k = p.dataset.pin; carrello.has(k) ? carrello.delete(k) : carrello.add(k); msgCarrello = ""; const y = document.getElementById("negozio").scrollTop; disegnaNegozio(); document.getElementById("negozio").scrollTop = y; return; }
+  const c = e.target.closest("[data-cosm]");
+  if (c) { const [t, v] = c.dataset.cosm.split(":"); if (compraSpeciale(t, v)) { const y = dlgNegozio.scrollTop; disegnaNegozio(); dlgNegozio.scrollTop = y; avvisa(`✨ ${ACCESSORI[t].voci[v][0]}: ora è tuo, per tutte le piante.`); } return; }
   const z = e.target.closest("[data-cosm-anteprima]"); if (z) { const [t, v] = z.dataset.cosmAnteprima.split(":"); apriAnteprimaCosm(t, v); }
 });
 const ASSEGNA = {
@@ -451,50 +444,56 @@ const ASSEGNA = {
   mediterraneo:["origano","alloro","oleandro","lavanda"],
   fiori:["giglio","rosa","tulipano","ortensia","calla","girasole","orchidea-nera"],
   frutteto:["limone","fragola","pomodoro"],
-  esotiche:["ibisco","palma","clorofito","bambu","bonsai","cactus-natale"]
+  esotiche:["ibisco","palma","clorofito","bambu","bonsai","cactus-natale"],
+  rampicanti:["pothos","edera","quadrifoglio"]
 };
-const PACC_INFO = {giungla:["Giungla","🌴",3.49],deserto:["Deserto","🌵",3.49],strane:["Strane e affamate","🪤",3.49],cucina:["Cucina","🌿",2.49],balcone:["Balcone","🌸",2.49],mediterraneo:["Mediterraneo","🫒",2.49],fiori:["Fiori","🌷",3.99],frutteto:["Frutteto","🍋",1.99],esotiche:["Esotiche","🌺",3.49]};
-const PACC_TUTTO = 14.99;
+const PACC_INFO = {giungla:["Giungla","🌴"],deserto:["Deserto","🌵"],strane:["Strane e affamate","🪤"],cucina:["Cucina","🌿"],balcone:["Balcone","🌸"],mediterraneo:["Mediterraneo","🫒"],fiori:["Fiori","🌷"],frutteto:["Frutteto","🍋"],esotiche:["Esotiche","🌺"],rampicanti:["Rampicanti e portafortuna","🍀"]};
+/* un gruppo intero costa il 20% in meno delle piante che ti mancano */
+const SCONTO_GRUPPO = .8;
 for (const k in ASSEGNA) for (const id of ASSEGNA[k]) { const p = PIANTE.find(x => x.id === id); if (p) p.pacchetto = k; }
 PROG.pacc = Array.isArray(PROG.pacc) ? PROG.pacc : [];
 (function(){ try { const m = /[?&]sblocca=([a-z,]+)/.exec(location.search); if (m) { for (const k of m[1].split(",")) { if (k === "cosmetici") premiumTutti().forEach(z => { if (!PROG.pacc.includes(z)) PROG.pacc.push(z); }); else if (k === "tutto") Object.keys(ASSEGNA).forEach(z => { if (!PROG.pacc.includes(z)) PROG.pacc.push(z); }); else if (ASSEGNA[k] && !PROG.pacc.includes(k)) PROG.pacc.push(k); } salvaProg(); } } catch (e) {} })();
-const euro = n => n.toFixed(2).replace(".", ",") + " €";
-let vistaNeg = "monete", msgPacc = "";
+const prezzoM = n => numero(n) + " 🪙";
+const mancanti = k => ASSEGNA[k].filter(id => !S.extra.includes(id));
+const prezzoGruppo = k => Math.round(mancanti(k).reduce((t, id) => t + NEGOZIO[id].prezzo, 0) * SCONTO_GRUPPO / 5) * 5;
+function compraPianta(id){
+  const n = NEGOZIO[id];
+  if (!n || S.finita || S.extra.includes(id) || S.monete < n.prezzo) return false;
+  S.monete -= n.prezzo; S.extra.push(id); S.piante[id] = nuovaPianta(id);
+  piu("acquisti"); mAgg("compra"); return true;
+}
+function dopoAcquisto(ids){
+  verifica(); salvaProg(); mostraSerra(); ids.forEach(disegnaCard); aggiornaPrimato(); salva();
+}
+let vistaNeg = "piante";
 disegnaNegozio = function(){
   document.getElementById("negozio-monete").textContent = `Hai 🪙 ${numero(S.monete)} monete`;
-  document.getElementById("negozio-filtri").innerHTML = [["monete","🪙 Piante a monete"],["pacchetti","💶 Pacchetti di piante"],["cosmetici","✨ Cosmetici"]].map(([k, t]) => `<button type="button" class="filtro-neg${vistaNeg === k ? " su" : ""}" data-k="${k}">${t}</button>`).join("");
+  document.getElementById("negozio-filtri").innerHTML = [["piante","🌱 Piante"],["cosmetici","✨ Cosmetici speciali"]].map(([k, t]) => `<button type="button" class="filtro-neg${vistaNeg === k ? " su" : ""}" data-k="${k}">${t}</button>`).join("");
   const lista = document.getElementById("negozio-lista");
-  document.getElementById("carrello-barra").hidden = vistaNeg !== "cosmetici";
-  if (vistaNeg === "monete") {
-    lista.innerHTML = Object.entries(NEGOZIO).filter(([id]) => !PIANTE.find(x => x.id === id).pacchetto).sort((a, b) => (S.extra.includes(a[0]) - S.extra.includes(b[0])) || a[1].prezzo - b[1].prezzo).map(([id, n]) => {
-      const p = PIANTE.find(x => x.id === id), mia = S.extra.includes(id);
-      return `<li class="${mia ? "mia" : ""}"><button type="button" class="vetrina vetrina-b" data-anteprima="${id}" aria-label="Anteprima di ${p.nome}" style="background-color:${p.tint};background-image:url(${IMG(id)})"></button><div><b>${p.nome}</b><em>${p.carattere}</em>${n.nota}<small>${n.punti} punti/giorno</small><button type="button" class="anteprima-b" data-anteprima="${id}">Anteprima</button><button type="button" class="compra" data-id="${id}" ${mia || S.finita || S.monete < n.prezzo ? "disabled" : ""}>${mia ? "Già in serra" : `Compra · ${n.prezzo} 🪙`}</button></div></li>`;
-    }).join("");
-    return;
-  }
-  if (vistaNeg === "cosmetici"){ lista.innerHTML = cosmeticiHtml(); aggiornaCarrello(); return; }
-  const tuttoMio = Object.keys(ASSEGNA).every(k => PROG.pacc.includes(k));
-  const somma = Object.keys(PACC_INFO).reduce((s, k) => s + PACC_INFO[k][2], 0);
-  let h = `<li class="pacc"><div class="pacc-testa"><b>🎁 Tutto il giardino</b><span>Tutti i ${Object.keys(ASSEGNA).length} pacchetti insieme: ${euro(PACC_TUTTO)} invece di ${euro(somma)}</span><button type="button" class="sblocca" data-k="tutto" ${tuttoMio ? "disabled" : ""}>${tuttoMio ? "Già tuo ✓" : `Sblocca tutto · ${euro(PACC_TUTTO)}`}</button></div>${msgPacc && msgPacc.k === "tutto" ? `<p class="pacc-msg">${msgPacc.t}</p>` : ""}</li>`;
+  document.getElementById("carrello-barra").hidden = true;
+  if (vistaNeg === "cosmetici"){ lista.innerHTML = cosmeticiHtml(); return; }
+  let h = "";
   for (const k of Object.keys(ASSEGNA)) {
-    const [nome, em, prezzo] = PACC_INFO[k], mio = PROG.pacc.includes(k);
-    h += `<li class="pacc"><div class="pacc-testa"><b>${em} ${nome}</b><span>${ASSEGNA[k].length} piante · ${euro(prezzo)}</span><button type="button" class="sblocca" data-k="${k}" ${mio ? "disabled" : ""}>${mio ? "Già tuo ✓" : `Sblocca · ${euro(prezzo)}`}</button></div>${msgPacc && msgPacc.k === k ? `<p class="pacc-msg">${msgPacc.t}</p>` : ""}<div class="pacc-piante">${ASSEGNA[k].map(id => {
-      const p = PIANTE.find(x => x.id === id), inSerra = S.extra.includes(id);
-      return `<div class="pz"><button type="button" class="vetrina vetrina-b" data-anteprima="${id}" aria-label="Anteprima di ${p.nome}" style="background-color:${p.tint};background-image:url(${IMG(id)})"></button><b>${p.nome}</b><button type="button" class="anteprima-b" data-anteprima="${id}">Anteprima</button>${mio ? `<button type="button" class="aggiungi" data-id="${id}" ${inSerra || S.finita ? "disabled" : ""}>${inSerra ? "In serra" : "Aggiungi"}</button>` : `<small>🔒</small>`}</div>`;
+    const [nome, em] = PACC_INFO[k], manca = mancanti(k), pg = prezzoGruppo(k), tutte = !manca.length;
+    const bottone = tutte ? `<button type="button" class="sblocca" disabled>Tutte in serra ✓</button>`
+      : manca.length === 1 ? "" : `<button type="button" class="sblocca" data-gruppo="${k}" ${S.monete < pg || S.finita ? "disabled" : ""}>Prendi le ${manca.length} · ${prezzoM(pg)}</button>`;
+    h += `<li class="pacc"><div class="pacc-testa"><b>${em} ${nome}</b><span>${ASSEGNA[k].length - manca.length}/${ASSEGNA[k].length} in serra${manca.length > 1 ? " · il gruppo intero costa il 20% in meno" : ""}</span>${bottone}</div><div class="pacc-piante">${ASSEGNA[k].map(id => {
+      const p = PIANTE.find(x => x.id === id), mia = S.extra.includes(id), n = NEGOZIO[id], poco = S.monete < n.prezzo;
+      return `<div class="pz${mia ? " mia" : ""}"><button type="button" class="vetrina vetrina-b" data-anteprima="${id}" aria-label="Anteprima di ${p.nome}" style="background-color:${p.tint};background-image:url(${IMG(id)})"></button><b>${p.nome}</b><small>${n.nota} · ${n.punti} punti/giorno</small><button type="button" class="anteprima-b" data-anteprima="${id}">Anteprima</button><button type="button" class="compra" data-id="${id}" ${mia || poco || S.finita ? "disabled" : ""}>${mia ? "In serra ✓" : `Compra 🪙 ${n.prezzo}`}</button></div>`;
     }).join("")}</div></li>`;
   }
   lista.innerHTML = h;
 };
-document.getElementById("negozio-filtri").addEventListener("click", e => { const b = e.target.closest(".filtro-neg"); if (!b) return; vistaNeg = b.dataset.k; msgPacc = ""; disegnaNegozio(); });
+document.getElementById("negozio-filtri").addEventListener("click", e => { const b = e.target.closest(".filtro-neg"); if (!b) return; vistaNeg = b.dataset.k; disegnaNegozio(); dlgNegozio.scrollTop = 0; });
 document.getElementById("negozio-lista").addEventListener("click", e => {
-  const s = e.target.closest(".sblocca");
-  if (s) { msgPacc = {k:s.dataset.k, t:"I pagamenti veri non sono ancora attivi. Per provare il pacchetto aggiungi <code>?sblocca=" + s.dataset.k + "</code> all'indirizzo della pagina."}; disegnaNegozio(); return; }
-  const a = e.target.closest(".aggiungi"); if (!a) return;
-  const id = a.dataset.id;
-  if (S.finita || S.extra.includes(id)) return;
-  S.extra.push(id); S.piante[id] = nuovaPianta(id);
-  piu("acquisti"); mAgg("compra"); verifica(); salvaProg(); mostraSerra(); disegnaCard(id); aggiornaPrimato(); salva();
-  disegnaNegozio();
+  const g = e.target.closest("[data-gruppo]");
+  if (g) {
+    const k = g.dataset.gruppo, ids = mancanti(k), pg = prezzoGruppo(k);
+    if (S.finita || !ids.length || S.monete < pg) return;
+    S.monete -= pg; ids.forEach(id => { S.extra.push(id); S.piante[id] = nuovaPianta(id); piu("acquisti"); mAgg("compra"); });
+    dopoAcquisto(ids); const y = dlgNegozio.scrollTop; disegnaNegozio(); dlgNegozio.scrollTop = y;
+    avvisa(`${PACC_INFO[k][1]} ${PACC_INFO[k][0]}: ${ids.length} piante nuove in serra.`); return;
+  }
 });
 const dlgAnt = document.getElementById("anteprima");
 let antId = null, antStato = "equilibrio", antStile = null;
@@ -519,11 +518,9 @@ function disegnaAnteprima(){
     `<details class="ant-piu"><summary>Più dettagli</summary><dl>${[["Origine", p.origine], ["Luce", p.luce], ["Acqua", p.acqua], ["Temperatura", p.temp], ["Animali", p.tox]].filter(r => r[1]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></details>`;
   const frasi = [pesca(id, "base"), pesca(id, "base"), pesca(id, "sete")].filter((f, i, a) => a.indexOf(f) === i);
   document.getElementById("ant-battute").innerHTML = `<b>Cosa dice</b>` + frasi.map(f => `<p class="ant-fumetto">“${f}”</p>`).join("");
-  const pk = p.pacchetto, mio = S.extra.includes(id);
-  let az;
-  if (!pk) az = `<button type="button" class="compra ant-compra" data-id="${id}" ${mio || S.finita || S.monete < n.prezzo ? "disabled" : ""}>${mio ? "Già in serra" : `Compra · ${n.prezzo} 🪙`}</button>`;
-  else if (PROG.pacc.includes(pk)) az = `<button type="button" class="aggiungi ant-aggiungi" data-id="${id}" ${mio || S.finita ? "disabled" : ""}>${mio ? "In serra" : "Aggiungi alla serra"}</button>`;
-  else az = `<span class="ant-blocco">Fa parte del pacchetto ${PACC_INFO[pk][1]} ${PACC_INFO[pk][0]} (${euro(PACC_INFO[pk][2])})</span>`;
+  const mio = S.extra.includes(id), poco = S.monete < n.prezzo;
+  const gr = p.pacchetto && PACC_INFO[p.pacchetto] ? `<span class="ant-gruppo">Gruppo ${PACC_INFO[p.pacchetto][1]} ${PACC_INFO[p.pacchetto][0]}</span>` : "";
+  const az = gr + `<button type="button" class="compra ant-compra" data-id="${id}" ${mio || S.finita || poco ? "disabled" : ""}>${mio ? "Già in serra" : poco ? `Ti mancano ${n.prezzo - S.monete} 🪙` : `Compra · ${n.prezzo} 🪙`}</button>`;
   document.getElementById("ant-azione").innerHTML = az;
 }
 function apriAnteprima(id){ antId = id; antStato = "equilibrio"; antStile = null; disegnaAnteprima(); dlgAnt.showModal(); dlgAnt.scrollTop = 0; }
@@ -532,10 +529,9 @@ dlgAnt.addEventListener("click", e => {
   const st = e.target.closest(".ant-st"); if (st) { antStato = st.dataset.k; disegnaAnteprima(); return; }
   const sl = e.target.closest("#ant-stili .filtro-neg"); if (sl) { antStile = sl.dataset.k; disegnaAnteprima(); return; }
   const c = e.target.closest(".ant-compra");
-  if (c) { const id = c.dataset.id, n = NEGOZIO[id]; if (S.finita || S.extra.includes(id) || S.monete < n.prezzo) return;
-    S.monete -= n.prezzo; S.extra.push(id); S.piante[id] = nuovaPianta(id);
-    piu("acquisti"); mAgg("compra"); verifica(); salvaProg(); mostraSerra(); disegnaCard(id); aggiornaPrimato(); salva();
-    dlgAnt.close(); disegnaNegozio(); dlgNegozio.close(); parla(id, pesca(id, "base")); return; }
+  if (c) { const id = c.dataset.id;
+    if (!compraPianta(id)) return;
+    dopoAcquisto([id]); dlgAnt.close(); disegnaNegozio(); dlgNegozio.close(); parla(id, pesca(id, "base")); return; }
   const a = e.target.closest(".ant-aggiungi");
   if (a) { const id = a.dataset.id; if (S.finita || S.extra.includes(id)) return;
     S.extra.push(id); S.piante[id] = nuovaPianta(id);
@@ -547,17 +543,17 @@ document.getElementById("negozio-lista").addEventListener("click", e => {
 });
 /* ingrandimento di un cosmetico */
 function apriAnteprimaCosm(tipo, v){
-  const k = tipo + ":" + v, x = ACCESSORI[tipo].voci[v], mio = premiumAperto(tipo, v), nel = carrello.has(k);
+  const k = tipo + ":" + v, x = ACCESSORI[tipo].voci[v], mio = premiumAperto(tipo, v), prezzo = premiumDi(tipo, v), poco = S.monete < prezzo;
   document.getElementById("ant-titolo").textContent = x[0];
-  document.getElementById("ant-sotto").textContent = `${euro(x[2].euro)} · vale per tutte le piante`;
+  document.getElementById("ant-sotto").textContent = `${prezzoM(prezzo)} · vale per tutte le piante`;
   const g = document.getElementById("ant-grande"); g.style.backgroundColor = "#e3ebdc"; g.style.backgroundImage = `url(${figuraCosm(tipo, v)})`;
   for (const i of ["ant-stati", "ant-stili", "ant-battute", "ant-scheda"]) document.getElementById(i).innerHTML = "";
-  document.getElementById("ant-azione").innerHTML = mio ? `<span class="ant-blocco">Già tuo ✓</span>` : `<button type="button" class="pin ant-pin${nel ? " su" : ""}" data-pin-ant="${k}">${nel ? "📌 Nel carrello (togli)" : "📌 Aggiungi al carrello"}</button>`;
+  document.getElementById("ant-azione").innerHTML = mio ? `<span class="ant-blocco">Già tuo ✓</span>` : `<button type="button" class="compra" data-cosm-ant="${k}" ${poco || S.finita ? "disabled" : ""}>${poco ? `Ti mancano ${prezzo - S.monete} 🪙` : `Compra · ${prezzo} 🪙`}</button>`;
   dlgAnt.showModal();
 }
 dlgAnt.addEventListener("click", e => {
-  const p = e.target.closest("[data-pin-ant]"); if (!p) return;
-  const k = p.dataset.pinAnt; carrello.has(k) ? carrello.delete(k) : carrello.add(k); dlgAnt.close(); disegnaNegozio();
+  const p = e.target.closest("[data-cosm-ant]"); if (!p) return;
+  const [t, v] = p.dataset.cosmAnt.split(":"); if (compraSpeciale(t, v)) { dlgAnt.close(); disegnaNegozio(); avvisa(`✨ ${ACCESSORI[t].voci[v][0]}: ora è tuo, per tutte le piante.`); }
 });
 const dlgClassifica = document.getElementById("classifica");
 document.getElementById("classifica-apri").addEventListener("click", () => {

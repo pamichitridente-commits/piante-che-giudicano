@@ -10,7 +10,7 @@ const unica = s => s.replace(/taglio-§/g, "taglio-" + (++copie));
 /* quanto è giù di corda la chioma (0 = in forma, 1 = secca) e quale faccia fa */
 const APPASSITA = {sete:.3, assetata:.6, umido:.12, secco:1, annegata:.55};
 const FACCE = {sete:"sete", assetata:"sete", umido:"annega", annegata:"annega", secco:"morta", gelo:"gelo"};
-const NOMI_STILE = {disegno:"Disegno", pixel:"Pixel"};
+const NOMI_STILE = {disegno:"Disegno", pixel:"Pixel", vintage:"Vintage botanico", neon:"Neon cyberpunk", kawaii:"Kawaii"};
 const stileOra = () => NOMI_STILE[PROG.stile] ? PROG.stile : "disegno";
 const umoreDi = id => { const p = S.piante[id]; return !p ? "equilibrio" : p.gelo && !p.morta ? "gelo" : statoDi(id); };
 
@@ -57,7 +57,56 @@ const risolvi = (svg, toni) => svg.replace(/ style="((?:(?:fill|stroke):[^;"]+;?
 }).join(""));
 const inUri = s => "data:image/svg+xml," + encodeURIComponent(s).replace(/['()]/g, c => "%" + c.charCodeAt(0).toString(16));
 const FILTRO_ADESIVO = '<filter id="adesivo" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="bianco"/><feGaussianBlur in="d" stdDeviation="3" result="b"/><feOffset in="b" dx="3" dy="5" result="bo"/><feFlood flood-color="#1b2a1e" flood-opacity=".3"/><feComposite in2="bo" operator="in" result="ombra"/><feMerge><feMergeNode in="ombra"/><feMergeNode in="bianco"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
-const foglio = s => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 330" width="360" height="330">${stileOra() === "disegno" ? `<defs>${FILTRO_ADESIVO}</defs><g filter="url(#adesivo)">${s}</g>` : s}</svg>`;
+const FILTRI_STILE = {
+  vintage:'<filter id="vintage" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 -1.6 .9" result="grana"/><feComposite in="grana" in2="SourceGraphic" operator="in" result="gs"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge></filter>',
+  neon:'<filter id="neon" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b1"/><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b2"/><feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>',
+  kawaii:'<filter id="kawaii" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/><feFlood flood-color="#fff4fa"/><feComposite in2="d" operator="in" result="bianco"/><feMorphology in="SourceAlpha" operator="dilate" radius="8" result="d2"/><feFlood flood-color="#f6a6c8"/><feComposite in2="d2" operator="in" result="rosa"/><feMerge><feMergeNode in="rosa"/><feMergeNode in="bianco"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+};
+const foglio = s => { const st = stileOra(), f = st === "disegno" ? ["adesivo", FILTRO_ADESIVO] : FILTRI_STILE[st] ? [st, FILTRI_STILE[st]] : null;
+  const fondo = st === "neon" ? '<rect width="360" height="330" fill="#120d24"/>' : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 330" width="360" height="330">${fondo}${f ? `<defs>${f[1]}</defs><g filter="url(#${f[0]})">${s}</g>` : s}</svg>`; };
+
+/* ---- stili ricolorati: vintage botanico, neon cyberpunk, kawaii ---- */
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+function rgbHsl([r, g, b]){ const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, L = (mx + mn) / 2;
+  let H = 0; const Sa = d ? d / (1 - Math.abs(2 * L - 1)) : 0;
+  if (d) H = (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+  return [H, Math.min(1, Sa), L]; }
+function hslHex(H, Sa, L){ L = Math.max(0, Math.min(1, L)); Sa = Math.max(0, Math.min(1, Sa)); const a = Sa * Math.min(L, 1 - L);
+  const f = n => { const k = (n + H / 30) % 12; return Math.round((L - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255).toString(16).padStart(2, "0"); };
+  return "#" + f(0) + f(8) + f(4); }
+const NEON_STRATO = {v:"#ff3dd8", c:"#3dffb0", f:"#7af3ff", x:"#ffe95c"};
+function ricolora(svg, stile, strato){
+  return svg.replace(/(fill|stroke|stop-color)="(#[0-9a-fA-F]{6})"/g, (m, att, h) => {
+    const ink = h.toLowerCase() === INCHIOSTRO;
+    const [H, Sa, L] = rgbHsl(hexRgb(h));
+    let n;
+    if (stile === "vintage"){
+      if (ink) n = "#4a3122";
+      else { const hh = H > 180 && H < 300 ? H * .6 + 40 : H * .75 + 12;      /* tinte da tavola d'erbario: verdi oliva, terre, rosa antichi */
+        n = hslHex(hh, Sa * .5, .25 + L * .62); }
+    } else if (stile === "neon"){
+      if (ink || att === "stroke") n = NEON_STRATO[strato] || "#7af3ff";
+      else if (L > .9) n = "#e9fbff";                                       /* occhi e riflessi restano accesi */
+      else n = hslHex(H, .55, .1 + L * .2);
+    } else if (stile === "kawaii"){
+      if (ink) n = "#6d3f63";
+      else if (L > .9) n = h;
+      else n = hslHex(H, Math.min(1, Sa * .8 + .18), .7 + L * .22);
+    } else return m;
+    return `${att}="${n}"`;
+  });
+}
+function guanciotte(id){
+  const g = GEO[id]; if (!g) return "";
+  const [x1, y1, x2, y2] = g, dx = (x2 - x1) * .42;
+  return [[x1 - dx * .2, y1 + 14], [x2 + dx * .2, y2 + 14]].map(([x, y]) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="9" ry="5.5" fill="#ff8fb8" opacity=".75"/>`).join("") +
+    `<path d="M${(x1 - 4).toFixed(1)} ${(y1 - 3).toFixed(1)}l3 -3M${(x2 + 4).toFixed(1)} ${(y2 - 3).toFixed(1)}l-3 -3" stroke="#6d3f63" stroke-width="2" stroke-linecap="round"/>`;
+}
+function stellineKawaii(){
+  return [[46,70,1],[312,58,.8],[300,170,.7],[58,190,.6]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -12Q2 -2 12 0Q2 2 0 12Q-2 2 -12 0Q-2 -2 0 -12Z" fill="#fff7a8" stroke="#e58ab8" stroke-width="1.6"/>`).join("");
+}
+
 
 /* ---- acquerello: tinte più lavate, china sottile, bordi irregolari e grana ---- */
 const CHINA = "#4b3226", INCHIOSTRO = "#1f1d1b";
@@ -184,6 +233,13 @@ function strati(id, umore, vaso){
     const k = (strato, extra, svg) => ricorda(`${strato}|${id}|${extra}`, () => quadrante(inUri(foglio(acqua(id, strato, svg())))));
     return {v:k("v", vaso || "", () => risolvi(d.v + fantasiaVettoriale(d.v, vaso, id), toni)), c:k("c", umore, chioma),
       f:k("f", muso + (toni["--faccia"] || ""), () => risolvi(d.f[muso], toni)), x:d.x ? k("x", "", () => risolvi(d.x, toni)) : ""};
+  }
+  if (stile === "vintage" || stile === "neon" || stile === "kawaii"){
+    const k = (strato, extra, fa) => ricorda(`${stile}|${strato}|${id}|${extra}`, () => ricolora(risolvi(fa(), toni), stile, strato));
+    return {v:k("v", vaso || "", () => d.v + fantasiaVettoriale(d.v, vaso, id)),
+      c:unica(k("c", umore, () => chioma()).replace(/taglio-p/g, "taglio-§")),
+      f:k("f", muso + (toni["--faccia"] || ""), () => d.f[muso]) + (stile === "kawaii" && muso !== "morta" ? guanciotte(id) : ""),
+      x:k("x", "", () => d.x || "")};
   }
   return {v:d.v + fantasiaVettoriale(d.v, vaso, id), c:unica(chioma().replace(/taglio-p/g, "taglio-§")), f:d.f[muso], x:d.x};
 }
