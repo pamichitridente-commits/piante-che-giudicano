@@ -4,6 +4,19 @@ rules_version = '2';
 // punti e monete non possono crescere più in fretta di quanto permetta il gioco.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Classifica pubblica: solo soprannome e punti. I punti devono essere quelli della serra salvata
+    // nello stesso momento (getAfter legge il documento giocatori come sarà dopo la scrittura).
+    match /classifica/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome','punti','aggiornato'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 24
+        && request.resource.data.punti is int
+        && request.resource.data.aggiornato == request.time
+        && request.resource.data.punti == getAfter(/databases/$(database)/documents/giocatori/$(uid)).data.punti;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     match /giocatori/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
 
@@ -13,7 +26,7 @@ service cloud.firestore {
           && d.codice is string && d.codice.size() < 200000 && d.codice.matches('PCG1-.*')
           && d.punti is int && d.punti >= 0 && d.monete is int && d.monete >= 0
           && d.giorno is int && d.giorno >= 0 && d.sospetti is int
-          && d.nome is string && d.nome.size() < 80
+          && d.nome is string && d.nome.size() <= 24
           && d.aggiornato == request.time;
       }
       // secondi passati dall'ultimo salvataggio (più uno)

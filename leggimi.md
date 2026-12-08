@@ -21,7 +21,7 @@ Gli script vanno caricati nell'ordine scritto in `index.html`: da `avvio.js` a `
 | Trofei e battibecchi | `trofei.js` |
 | Guardia contro autoclicker, chiusura delle impostazioni | `inizio.js` |
 | Codice di salvataggio (esporta e importa i progressi) | `salvataggio.js` |
-| Account online (Firebase) e regole del server | `account.js`, `account-config.js`, `firestore.rules`, guida in `ACCOUNT.md` |
+| Account online, classifica (Firebase) e regole del server | `account.js`, `account-config.js`, `firestore.rules`, guida in `ACCOUNT.md` |
 | Aspetto | `stile.css` |
 
 ## Gli stili dei disegni
@@ -37,6 +37,7 @@ Tutti i cosmetici si comprano nel negozio (scheda «Cosmetici», divisa per cate
 ## Personalizza e feste
 Ogni scheda ha il pulsante Personalizza, dove si indossano gli oggetti comprati. Nel negozio ogni oggetto ha un'anteprima ingrandita.
 - I cappelli si adattano all'altezza della pianta (`ALTEZZA_CAPPELLO` in `accessori.js`) per non uscire dalla teca.
+- La «Collezione stili» (fiocco kawaii, cuffie al neon, visiera cyber, cartellino da erbario col nome latino della pianta) è in `accessori.js` (cerca `STILI_SEZ`); in Pixel questi oggetti usano il disegno vettoriale.
 - Gli effetti «sulla pianta» si centrano sulla chioma e si adattano alla sua altezza.
 - Farfalle, lucciole, brillantini, bolle, petali, coriandoli, cuoricini, palline e uova sono animati (CSS in fondo a `stile.css`); si fermano se il sistema chiede meno movimento. In Pixel si muovono a scatti (`PIX_ANIM` in `immagini.js`), e si muovono anche nelle figurine del negozio (`ANIM_IMMAGINI`).
 - Le feste mostrano i loro oggetti solo nel periodo giusto. Per vedere una festa fuori stagione: aggiungi `?data=2026-10-31` all'indirizzo.
@@ -47,6 +48,9 @@ Oltre a scheda e frasi servono il disegno (`DISEGNI`) e gli strati pixel (`PIXEL
 
 ## Salvataggio su un altro dispositivo
 In ⚙️ Impostazioni → Salvataggio si copia (o si scarica come file .txt) un codice che inizia con `PCG1-`: contiene partita, monete, trofei e cosmetici. Sull'altro dispositivo lo si incolla e si preme «Carica i progressi». Il codice ha un controllo che rifiuta quelli copiati male o ritoccati a mano; non è un account.
+
+## Benvenuto
+Al primo avvio una finestra spiega il gioco in tre punti (`#benvenuto` in `index.html`, logica in fondo a `inizio.js`). Non ricompare dopo la prima volta.
 
 ## Prestazioni
 Le schede si ridisegnano solo quando un valore cambia davvero, e le piante non ancora in serra non vengono disegnate finché non le compri.

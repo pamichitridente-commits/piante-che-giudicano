@@ -83,11 +83,11 @@ function ricolora(svg, stile, strato){
     let n;
     if (stile === "vintage"){
       if (ink) n = "#4a3122";
-      else { const hh = H > 180 && H < 300 ? H * .6 + 40 : H * .75 + 12;      /* tinte da tavola d'erbario: verdi oliva, terre, rosa antichi */
-        n = hslHex(hh, Sa * .5, .25 + L * .62); }
+      else { const hh = H > 180 && H < 300 ? H * .6 + 40 : (H >= 300 ? H - 360 : H) * .75 + 12;   /* i rossi restano rossi, non virano al viola */      /* tinte da tavola d'erbario: verdi oliva, terre, rosa antichi */
+        n = hslHex((hh + 360) % 360, Sa * .5, .25 + L * .62); }
     } else if (stile === "neon"){
       if (ink || att === "stroke") n = NEON_STRATO[strato] || "#7af3ff";
-      else if (L > .9) n = "#e9fbff";                                       /* occhi e riflessi restano accesi */
+      else if (L > .9 && strato !== "v") n = "#e9fbff";      /* i vasi bianchi restano scuri, non lampade */                                       /* occhi e riflessi restano accesi */
       else n = hslHex(H, .55, .1 + L * .2);
     } else if (stile === "kawaii"){
       if (ink) n = "#6d3f63";
@@ -250,7 +250,12 @@ const PIX_ANIM = {farfalle:"pix-vola", lucciole:"pix-brilla", brillantini:"pix-b
 function oggettiPixel(id, a){
   const g = geometria(id), r = {sotto:"", sopra:""};
   for (const tipo of ["pianta", "piedi", "collo", "viso", "cappello"]){
-    const v = vedi(a, tipo), s = v && PIXOGG[tipo + ":" + v]; if (!s) continue;
+    const v = vedi(a, tipo); if (!v) continue;
+    const s = PIXOGG[tipo + ":" + v];
+    if (!s){      /* oggetto senza sagoma a pixel: si usa il disegno, con i bordi netti */
+      const vet = oggettoSvg(tipo, v, g); if (!vet) continue;
+      r[tipo === "pianta" || tipo === "piedi" ? "sotto" : "sopra"] += `<g shape-rendering="crispEdges">${vet}</g>`; continue;
+    }
     const dy = tipo === "piedi" ? 0 : tipo === "cappello" ? Math.round((g.hy - 120) / 3) * 3 : Math.round((g[tipo === "collo" ? "py" : "ey"] - (tipo === "collo" ? 304 : 262)) / 3) * 3;
     const dx = tipo === "cappello" ? Math.round((g.hx - 180) / 3) * 3 : 0;
     const anim = tipo === "pianta" ? PIX_ANIM[v] : "", img = `<image width="360" height="330" preserveAspectRatio="none" style="image-rendering:pixelated" href="${s}"/>`;

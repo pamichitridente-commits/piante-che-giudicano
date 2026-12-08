@@ -571,5 +571,18 @@ document.getElementById("classifica-apri").addEventListener("click", () => {
   document.getElementById("classifica-totale").textContent = `Punti accumulati in tutto: ${numero(PROG.punti)}`;
   document.getElementById("classifica-lista").innerHTML = righe.map((r, i) => `<li><span>${i + 1}.</span><div><b>${numero(r.punti)} punti</b>${r.giorni} giorni · ${r.ora ? "partita in corso" : r.data}</div></li>`).join("");
   dlgClassifica.showModal();
+  classificaOnline();
 });
+/* i migliori giocatori con l'account: punti totali, controllati dal server */
+async function classificaOnline(){
+  const nota = document.getElementById("classifica-online-nota"), lista = document.getElementById("classifica-online");
+  lista.innerHTML = "";
+  if (typeof ACCOUNT === "undefined" || !ACCOUNT.attivo()) { nota.textContent = "La classifica online si accende insieme agli account."; return; }
+  nota.textContent = "Carico la classifica…";
+  try {
+    const righe = await ACCOUNT.classifica();
+    nota.textContent = righe.length ? (ACCOUNT.dentro() ? "Punti accumulati in tutte le partite." : "Entra con l'account (Impostazioni → Account) per comparire anche tu.") : "Ancora nessuno in classifica: puoi essere il primo.";
+    lista.innerHTML = righe.map((r, i) => `<li class="${r.mio ? "mio" : ""}"><span>${i + 1}.</span><div><b>${String(r.nome || "Giardiniere").replace(/[<>&]/g, "")}${r.mio ? " (tu)" : ""}</b>${numero(r.punti || 0)} punti</div></li>`).join("");
+  } catch (e) { nota.textContent = "Non riesco a caricare la classifica in questo momento."; }
+}
 document.getElementById("classifica-chiudi").addEventListener("click", () => dlgClassifica.close());

@@ -641,3 +641,12 @@ body[data-stile=kawaii] .card .vetro::after{background:#f7c9de;box-shadow:inset 
 .account-campo{display:grid;gap:4px;font-size:14px;font-weight:600;margin-bottom:10px;text-align:left}
 .account-campo input{font:16px Figtree,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:light-dark(#fff,#0f1c17);color:inherit}
 @media(min-width:701px){.imp-pannello{max-height:calc(100vh - 160px);overflow:auto}}
+
+/* benvenuto */
+#benvenuto{max-width:min(560px,94vw)}
+.benv-passi{list-style:none;padding:0;margin:18px 0 20px;display:grid;gap:12px;text-align:left}
+.benv-passi li{padding:12px 14px;border-radius:14px;background:light-dark(rgba(47,111,159,.07),rgba(255,255,255,.05));line-height:1.45}
+.benv-passi b{display:block;margin-bottom:2px}
+.account-riga{display:flex;gap:8px}.account-riga input{flex:1;min-width:0}.account-riga .scheda-btn{width:auto;margin:0;padding:0 14px}
+.classifica-online-titolo{font:600 18px Figtree,system-ui,sans-serif;margin:22px 0 4px}
+#classifica-online li.mio{outline:2px solid #2f6f9f;border-radius:12px}

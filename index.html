@@ -143,7 +143,20 @@
   <p class="fine-sotto">Le tue migliori partite</p>
   <p id="classifica-totale"></p>
   <ol class="trofei-lista" id="classifica-lista"></ol>
+  <h3 class="classifica-online-titolo">🌍 Classifica online</h3>
+  <p class="salva-nota" id="classifica-online-nota"></p>
+  <ol class="trofei-lista" id="classifica-online"></ol>
   <div class="fine-azioni"><button type="button" id="classifica-chiudi" class="annaffia">Chiudi</button></div>
+</dialog>
+<dialog id="benvenuto" class="fine benvenuto" aria-labelledby="benvenuto-titolo">
+  <h2 id="benvenuto-titolo">Benvenuto nella serra</h2>
+  <p class="fine-sotto">Dieci piante, molte opinioni, nessuna pietà</p>
+  <ol class="benv-passi">
+    <li><b>💧 Annaffiale al momento giusto.</b> Ogni specie ha la sua zona verde: troppo poca acqua e secca, troppa e annega.</li>
+    <li><b>💬 Ascoltale.</b> Si lamentano, ti giudicano e ti scrivono anche sul telefono.</li>
+    <li><b>🪙 Tienile in vita.</b> Finché stanno bene guadagni punti e monete, da spendere nel negozio per piante nuove e cosmetici.</li>
+  </ol>
+  <div class="fine-azioni"><button type="button" class="annaffia" id="benvenuto-gioca">Inizia a giocare</button><button type="button" class="scheda-btn" id="benvenuto-regole">Leggi tutte le regole</button></div>
 </dialog>
 <dialog id="account" class="fine" aria-labelledby="account-titolo">
   <h2 id="account-titolo">Account</h2>
@@ -160,6 +173,7 @@
   </section>
   <section class="salva-blocco" id="account-dentro" hidden>
     <p>Sei dentro come <b id="account-chi"></b>. La serra si salva online da sola ogni minuto e quando chiudi la pagina.</p>
+    <label class="account-campo">Nome in classifica<span class="account-riga"><input type="text" id="account-nome" maxlength="24" autocomplete="nickname"><button type="button" class="scheda-btn" id="account-nome-salva">Salva nome</button></span></label>
     <div class="salva-azioni"><button type="button" class="annaffia" id="account-salva">Salva adesso</button><button type="button" class="scheda-btn" id="account-esci">Esci</button></div>
   </section>
   <p class="salva-nota" id="account-stato" role="status"></p>

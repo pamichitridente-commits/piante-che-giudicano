@@ -15,6 +15,18 @@ const ACCOUNT = (function(){
     auth.onAuthStateChanged(fb.A, u => { utente = u; aggiornaUI(); if (u) primoAccesso(u); });
     return fb;
   }
+  /* il nome che compare in classifica: mai l'email */
+  function soprannome(){
+    if (PROG.soprannome) return PROG.soprannome;
+    const base = utente && utente.displayName ? utente.displayName.split(" ")[0] : "Giardiniere";
+    return (base + " " + (utente ? utente.uid.slice(-3).toUpperCase() : "")).trim().slice(0, 24);
+  }
+  async function classifica(){
+    const {db, D} = await carica();
+    const q = db.query(db.collection(D, "classifica"), db.orderBy("punti", "desc"), db.limit(20));
+    const r = await db.getDocs(q);
+    return r.docs.map(d => Object.assign({id: d.id, mio: !!utente && d.id === utente.uid}, d.data()));
+  }
   const numeri = () => ({punti:Math.floor(PROG.punti || 0), monete:Math.floor(S.monete || 0), giorno:Math.floor(S.giorno || 0)});
   async function invia(forza){
     if (!fb || !utente || AUTOMATIZZATO) return;
@@ -23,10 +35,21 @@ const ACCOUNT = (function(){
     inCorso = (async () => {
       const {db, D} = fb;
       try {
-        await db.setDoc(db.doc(D, "giocatori", utente.uid), Object.assign(numeri(), {
-          codice: await SALVA.crea(), nome: (utente.displayName || (utente.email || "").split("@")[0]).slice(0, 60), sospetti: S.sospetti || 0,
+        const n = numeri(), lotto = db.writeBatch(D);
+        lotto.set(db.doc(D, "giocatori", utente.uid), Object.assign({}, n, {
+          codice: await SALVA.crea(), nome: soprannome(), sospetti: S.sospetti || 0,
           aggiornato: db.serverTimestamp(), versione: 1
         }));
+        /* in classifica vanno solo il soprannome e i punti; il server controlla che siano quelli della serra */
+        lotto.set(db.doc(D, "classifica", utente.uid), {nome: soprannome(), punti: n.punti, aggiornato: db.serverTimestamp()});
+        try { await lotto.commit(); }
+        catch (e) {
+          /* se le regole sul server sono ancora quelle vecchie (senza classifica), salva almeno la serra */
+          if (e.code !== "permission-denied") throw e;
+          const solo = db.writeBatch(D);
+          solo.set(db.doc(D, "giocatori", utente.uid), Object.assign({}, n, {codice: await SALVA.crea(), nome: soprannome(), sospetti: S.sospetti || 0, aggiornato: db.serverTimestamp(), versione: 1}));
+          await solo.commit();
+        }
         ultimoInvio = Date.now(); stato(`Salvato online alle ${new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"})}.`);
       } catch (e) {
         stato(e.code === "permission-denied" ? "Il server ha rifiutato il salvataggio: i progressi non sembrano plausibili." : "Salvataggio online non riuscito: riprovo più tardi.", true);
@@ -60,7 +83,7 @@ const ACCOUNT = (function(){
     const entra = $("account-entra"), dentro = $("account-dentro"), apri = $("account-apri");
     if (!attivo()){ entra.hidden = true; dentro.hidden = true; $("account-spento").hidden = false; apri.textContent = "👤 Account"; return; }
     $("account-spento").hidden = true; entra.hidden = !!utente; dentro.hidden = !utente;
-    if (utente){ $("account-chi").textContent = utente.displayName || utente.email; apri.textContent = "👤 " + (utente.displayName || utente.email).split(" ")[0]; }
+    if (utente){ $("account-chi").textContent = utente.displayName || utente.email; $("account-nome").value = soprannome(); apri.textContent = "👤 " + (utente.displayName || utente.email).split(" ")[0]; }
     else apri.textContent = "👤 Accedi";
     if (AUTOMATIZZATO) stato("Questo browser è pilotato da un programma: la partita non viene salvata nell'account.", true);
   }
@@ -81,6 +104,11 @@ const ACCOUNT = (function(){
     $("account-login").addEventListener("click", async () => { try { const {auth, A} = await carica(); await auth.signInWithEmailAndPassword(A, ...credenziali()); stato("Accesso fatto."); } catch (e) { errore(e); } });
     $("account-nuovo").addEventListener("click", async () => { try { const {auth, A} = await carica(); await auth.createUserWithEmailAndPassword(A, ...credenziali()); stato("Account creato: la tua serra ora si salva anche online."); } catch (e) { errore(e); } });
     $("account-salva").addEventListener("click", () => invia(true));
+    $("account-nome-salva").addEventListener("click", () => {
+      const v = $("account-nome").value.replace(/[<>&"]/g, "").replace(/\s+/g, " ").trim().slice(0, 24);
+      if (v.length < 2) { stato("Il nome in classifica deve avere almeno 2 caratteri.", true); return; }
+      PROG.soprannome = v; salvaProg(); invia(true); stato(`In classifica comparirai come «${v}».`);
+    });
     $("account-esci").addEventListener("click", async () => { await invia(true); await fb.auth.signOut(fb.A); stato("Sei uscito. La serra resta salvata anche in questo browser."); });
     aggiornaUI();
     if (attivo()) carica().catch(() => {});        /* ricorda chi era entrato l'ultima volta */
@@ -88,6 +116,6 @@ const ACCOUNT = (function(){
     addEventListener("pagehide", () => invia(true));
     document.addEventListener("visibilitychange", () => { if (document.hidden) invia(true); });
   }
-  return {avvia, invia, attivo};
+  return {avvia, invia, attivo, classifica, dentro: () => !!utente, carica};
 })();
 ACCOUNT.avvia();

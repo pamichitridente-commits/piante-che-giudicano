@@ -51,3 +51,13 @@ if (inSerra().every(x => S.piante[x.id].morta)) setTimeout(gameOver, 600);
 
 /* browser pilotato da un programma (Selenium, Puppeteer…): si gioca, ma la partita non va nell'account */
 const AUTOMATIZZATO = navigator.webdriver === true;
+
+/* ---------- benvenuto: solo la prima volta, a partita nuova ---------- */
+(function(){
+  const dlg = document.getElementById("benvenuto"); if (!dlg) return;
+  const chiudi = () => { PROG.benvenuto = 1; salvaProg(); dlg.close(); };
+  document.getElementById("benvenuto-gioca").addEventListener("click", () => { chiudi(); S.ritmo = S.velocita || "normale"; mostraRitmo(); salva(); });
+  document.getElementById("benvenuto-regole").addEventListener("click", () => { chiudi(); document.getElementById("come").showModal(); });
+  dlg.addEventListener("cancel", () => { PROG.benvenuto = 1; salvaProg(); });
+  if (!PROG.benvenuto && !S.giorno && !S.finita && !AUTOMATIZZATO) setTimeout(() => { if (!document.querySelector("dialog[open]")) dlg.showModal(); }, 500);
+})();
