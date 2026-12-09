@@ -431,7 +431,7 @@ function cosmeticiHtml(){
     const s2 = o.speciale ? "✨ Speciali" : o.festa ? "🎉 Delle feste" : (o.sez || "Classici");
     if (s2 !== sez){ sez = s2; h += `<li class="pacc-titolo"><b>${sez}</b>${o.festa ? `<span>Si vedono sulla pianta durante la loro festa; nel negozio sempre.</span>` : ""}</li>`; }
     const ico = o.festa && typeof FESTE !== "undefined" && FESTE[o.festa] ? FESTE[o.festa].ico + " " : "";
-    h += `<li class="cosm${mio ? " mia" : ""}"><button type="button" class="vetrina vetrina-b cosm-fig" data-cosm-anteprima="${k}" aria-label="Ingrandisci ${x[0]}" style="background-color:#e3ebdc;background-image:url(${figuraCosm(vistaCat, v)})"></button><div><b>${ico}${x[0]}</b><small>${mio ? "Tuo, per tutte le piante" : "Per tutte le piante"}</small>${mio ? `<button type="button" class="aggiungi" disabled>Già tuo ✓</button>` : `<button type="button" class="compra" data-cosm="${k}" ${poco || S.finita ? "disabled" : ""}>${poco ? `Mancano 🪙 ${prezzo - S.monete}` : `Compra 🪙 ${prezzo}`}</button>`}</div></li>`;
+    h += `<li class="cosm${mio ? " mia" : ""}"><button type="button" class="vetrina vetrina-b cosm-fig" data-cosm-anteprima="${k}" aria-label="Ingrandisci ${x[0]}" style="background-color:#e3ebdc;background-image:url(${figuraCosm(vistaCat, v)})"></button><div><b>${ico}${x[0]}</b><small>${mio ? "Tuo, per tutte le piante" : "Per tutte le piante"}</small>${mio ? `<button type="button" class="aggiungi" disabled>Già tuo ✓</button>` : `<button type="button" class="compra" data-cosm="${k}" ${poco || S.finita ? "disabled" : ""}>${poco ? `Mancano 🪙 ${Math.ceil(prezzo - S.monete)}` : `Compra 🪙 ${prezzo}`}</button>`}</div></li>`;
   }
   return h;
 }
@@ -532,7 +532,7 @@ function disegnaAnteprima(){
   document.getElementById("ant-battute").innerHTML = `<b>Cosa dice</b>` + frasi.map(f => `<p class="ant-fumetto">“${f}”</p>`).join("");
   const mio = S.extra.includes(id), poco = S.monete < n.prezzo;
   const gr = p.pacchetto && PACC_INFO[p.pacchetto] ? `<span class="ant-gruppo">Gruppo ${PACC_INFO[p.pacchetto][1]} ${PACC_INFO[p.pacchetto][0]}</span>` : "";
-  const az = gr + `<button type="button" class="compra ant-compra" data-id="${id}" ${mio || S.finita || poco ? "disabled" : ""}>${mio ? "Già in serra" : poco ? `Ti mancano ${n.prezzo - S.monete} 🪙` : `Compra · ${n.prezzo} 🪙`}</button>`;
+  const az = gr + `<button type="button" class="compra ant-compra" data-id="${id}" ${mio || S.finita || poco ? "disabled" : ""}>${mio ? "Già in serra" : poco ? `Ti mancano ${Math.ceil(n.prezzo - S.monete)} 🪙` : `Compra · ${n.prezzo} 🪙`}</button>`;
   document.getElementById("ant-azione").innerHTML = az;
 }
 function apriAnteprima(id){ antId = id; antStato = "equilibrio"; antStile = null; disegnaAnteprima(); dlgAnt.showModal(); dlgAnt.scrollTop = 0; }
@@ -560,7 +560,7 @@ function apriAnteprimaCosm(tipo, v){
   document.getElementById("ant-sotto").textContent = `${prezzoM(prezzo)} · vale per tutte le piante`;
   const g = document.getElementById("ant-grande"); g.style.backgroundColor = "#e3ebdc"; g.style.backgroundImage = `url(${figuraCosm(tipo, v)})`;
   for (const i of ["ant-stati", "ant-stili", "ant-battute", "ant-scheda"]) document.getElementById(i).innerHTML = "";
-  document.getElementById("ant-azione").innerHTML = mio ? `<span class="ant-blocco">Già tuo ✓</span>` : `<button type="button" class="compra" data-cosm-ant="${k}" ${poco || S.finita ? "disabled" : ""}>${poco ? `Ti mancano ${prezzo - S.monete} 🪙` : `Compra · ${prezzo} 🪙`}</button>`;
+  document.getElementById("ant-azione").innerHTML = mio ? `<span class="ant-blocco">Già tuo ✓</span>` : `<button type="button" class="compra" data-cosm-ant="${k}" ${poco || S.finita ? "disabled" : ""}>${poco ? `Ti mancano ${Math.ceil(prezzo - S.monete)} 🪙` : `Compra · ${prezzo} 🪙`}</button>`;
   dlgAnt.showModal();
 }
 dlgAnt.addEventListener("click", e => {
