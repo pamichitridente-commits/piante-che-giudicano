@@ -21,6 +21,7 @@ Gli script vanno caricati nell'ordine scritto in `index.html`: da `avvio.js` a `
 | Trofei e battibecchi | `trofei.js` |
 | Guardia contro autoclicker, chiusura delle impostazioni | `inizio.js` |
 | Codice di salvataggio (esporta e importa i progressi) | `salvataggio.js` |
+| Immagine del giocatore (pianta vestita) | `avatar.js` |
 | Account online, classifica (Firebase) e regole del server | `account.js`, `account-config.js`, `firestore.rules`, guida in `ACCOUNT.md` |
 | Aspetto | `stile.css` |
 

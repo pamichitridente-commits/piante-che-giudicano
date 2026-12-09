@@ -4,12 +4,15 @@ rules_version = '2';
 // punti e monete non possono crescere più in fretta di quanto permetta il gioco.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Classifica pubblica: solo soprannome e punti. I punti devono essere quelli della serra salvata
+    // Classifica pubblica: soprannome, punti e avatar (una pianta del gioco descritta a parole, mai un'immagine). I punti devono essere quelli della serra salvata
     // nello stesso momento (getAfter legge il documento giocatori come sarà dopo la scrittura).
     match /classifica/{uid} {
       allow read: if true;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nome','punti','aggiornato'])
+        && request.resource.data.keys().hasOnly(['nome','punti','aggiornato','avatar'])
+        && (!('avatar' in request.resource.data) || (request.resource.data.avatar is string
+             && request.resource.data.avatar.size() <= 100
+             && request.resource.data.avatar.matches('[a-z-]+[|][a-z_]*[|][a-z_]*[|][a-z_]*[|][a-z_]*')))
         && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 24
         && request.resource.data.punti is int
         && request.resource.data.aggiornato == request.time

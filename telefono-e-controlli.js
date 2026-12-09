@@ -588,7 +588,7 @@ async function classificaOnline(){
   try {
     const righe = await ACCOUNT.classifica();
     nota.textContent = righe.length ? (ACCOUNT.dentro() ? "Punti accumulati in tutte le partite." : "Entra con l'account (Impostazioni → Account) per comparire anche tu.") : "Ancora nessuno in classifica: puoi essere il primo.";
-    lista.innerHTML = righe.map((r, i) => `<li class="${r.mio ? "mio" : ""}"><span>${i + 1}.</span><div><b>${String(r.nome || "Giardiniere").replace(/[<>&]/g, "")}${r.mio ? " (tu)" : ""}</b>${numero(r.punti || 0)} punti</div></li>`).join("");
+    lista.innerHTML = righe.map((r, i) => `<li class="${r.mio ? "mio" : ""}"><span>${i + 1}.</span>${(() => { const u = AVATAR.immagine(r.avatar || "") || AVATAR.immagine("pilea||||"); return u ? `<i class="avatar-mini" style="background-image:url('${u}')" aria-hidden="true"></i>` : `<i class="avatar-mini vuoto" aria-hidden="true">🌱</i>`; })()}<div><b>${String(r.nome || "Giardiniere").replace(/[<>&]/g, "")}${r.mio ? " (tu)" : ""}</b>${numero(r.punti || 0)} punti</div></li>`).join("");
   } catch (e) { nota.textContent = "Non riesco a caricare la classifica in questo momento."; }
 }
 document.getElementById("classifica-chiudi").addEventListener("click", () => dlgClassifica.close());
