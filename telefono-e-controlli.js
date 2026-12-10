@@ -586,9 +586,11 @@ async function classificaOnline(){
   if (typeof ACCOUNT === "undefined" || !ACCOUNT.attivo()) { nota.textContent = "La classifica online si accende insieme agli account."; return; }
   nota.textContent = "Carico la classifica…";
   try {
+    if (ACCOUNT.dentro()) { try { await ACCOUNT.invia(true); } catch (e) {} }   /* così il tuo numero di piante è aggiornato */
     const righe = await ACCOUNT.classifica();
+    righe.forEach(r => { if (r.mio) r.piante = inSerra().length; });
     nota.textContent = righe.length ? (ACCOUNT.dentro() ? "Punti accumulati in tutte le partite." : "Entra con l'account (Impostazioni → Account) per comparire anche tu.") : "Ancora nessuno in classifica: puoi essere il primo.";
-    lista.innerHTML = righe.map((r, i) => `<li class="${r.mio ? "mio" : ""}"><span>${i + 1}.</span>${(() => { const u = AVATAR.immagine(r.avatar || "") || AVATAR.immagine("pilea||||"); return u ? `<i class="avatar-mini" style="background-image:url('${u}')" aria-hidden="true"></i>` : `<i class="avatar-mini vuoto" aria-hidden="true">🌱</i>`; })()}<div><b>${String(r.nome || "Giardiniere").replace(/[<>&]/g, "")}${r.mio ? " (tu)" : ""}</b>${numero(r.punti || 0)} punti${r.piante ? ` <small>🌱 ${r.piante} ${r.piante === 1 ? "pianta" : "piante"}</small>` : ""}</div></li>`).join("");
+    lista.innerHTML = righe.map((r, i) => `<li class="${r.mio ? "mio" : ""}"><span>${i + 1}.</span>${(() => { const u = AVATAR.immagine(r.avatar || "") || AVATAR.immagine("pilea||||"); return u ? `<i class="avatar-mini" style="background-image:url('${u}')" aria-hidden="true"></i>` : `<i class="avatar-mini vuoto" aria-hidden="true">🌱</i>`; })()}<div><b>${String(r.nome || "Giardiniere").replace(/[<>&]/g, "")}${r.mio ? " (tu)" : ""}</b>${numero(r.punti || 0)} punti${r.piante ? ` · 🌱 ${r.piante} ${r.piante === 1 ? "pianta" : "piante"}` : ""}</div></li>`).join("");
   } catch (e) { nota.textContent = "Non riesco a caricare la classifica in questo momento."; }
 }
 document.getElementById("classifica-chiudi").addEventListener("click", () => dlgClassifica.close());
