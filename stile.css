@@ -685,3 +685,13 @@ body[data-stile=kawaii] .card .vetro::after{background:#f7c9de;box-shadow:inset 
   body.minimale .minima{max-width:min(1500px,96vw);grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px 14px}
   .mini .foto{width:min(96px,100%)}
 }
+
+/* super trofeo: tutte le piante */
+#trofei-lista li.super{grid-column:1/-1;border:2.5px solid #d9a400;box-shadow:0 0 0 3px rgba(217,164,0,.25),0 6px 18px rgba(217,164,0,.25)}
+#trofei-lista li.super b{font-size:1.1em}
+#trofei-lista li.super:not(.chiuso){background:linear-gradient(135deg,#fff3c4,#ffd966);color:#3b2a00}
+#classifica-lista small,#classifica-online small{opacity:.85;font-size:16px}
+
+/* novità cosmetici animati */
+.addobbi .oscilla,.addobbi .orecchia,.addobbi .gira,.addobbi .respira,.addobbi .lumaca,.addobbi .stella,.addobbi .goccia{transform-box:fill-box}.addobbi .oscilla{transform-origin:50% 100%;animation:oscilla 3.6s ease-in-out var(--d,0s) infinite alternate}.addobbi .orecchia{transform-origin:50% 100%;animation:orecchia 3.4s ease-in-out var(--d,0s) infinite}.addobbi .gira{transform-origin:center;animation:gira 2.6s linear var(--d,0s) infinite}.addobbi .respira{transform-origin:50% 100%;animation:respira 3s ease-in-out infinite}.addobbi .lumaca{transform-origin:center;animation:oscilla 2.2s ease-in-out infinite alternate}.addobbi .stella{animation:stella 2.6s linear var(--d,0s) infinite}.addobbi .goccia{animation:goccia 1.2s linear var(--d,0s) infinite}@keyframes oscilla{from{rotate:-6deg}to{rotate:6deg}}@keyframes orecchia{0%,84%,100%{rotate:0deg}88%{rotate:-10deg}94%{rotate:7deg}}@keyframes gira{to{rotate:360deg}}@keyframes respira{0%,100%{scale:1 1}50%{scale:1 1.07}}@keyframes stella{0%{translate:34px -26px;opacity:0}15%{opacity:1}100%{translate:-40px 30px;opacity:0}}@keyframes goccia{0%{translate:0 -14px;opacity:0}20%{opacity:1}100%{translate:0 70px;opacity:0}}
+@media(prefers-reduced-motion:reduce){.addobbi .oscilla,.addobbi .orecchia,.addobbi .gira,.addobbi .respira,.addobbi .lumaca,.addobbi .stella,.addobbi .goccia{animation:none}}

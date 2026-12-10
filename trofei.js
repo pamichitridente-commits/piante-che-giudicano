@@ -10,6 +10,7 @@ const salvaProg = () => { try { localStorage.setItem(CHIAVE_PROG, JSON.stringify
 /* [id, icona, nome, descrizione, traguardo, valore attuale] */
 const conta = k => PROG.c[k] || 0;
 const TROFEI = [
+ ["collezione","🏛️","★ SUPER TROFEO: Il Giardino Completo","Possiedi tutte le piante del gioco nella stessa serra: le 10 di base e tutte quelle extra, bundle compresi.",PIANTE.length,() => inSerra().length],
  ["g50","🌿","Non è fortuna","50 giorni di fila senza lutti.",50,() => S.serie],
  ["g150","🌳","Patriarca del pianerottolo","150 giorni di fila senza lutti.",150,() => S.serie],
  ["g365","🎂","Un anno senza funerali","365 giorni di fila senza lutti.",365,() => S.serie],
@@ -34,9 +35,9 @@ const TROFEI = [
  ["taccagno","🪙","Braccino corto","Tieni 600 monete in tasca.",600,() => Math.floor(S.monete)],
  ["verde","🕳️","Bancarotta idrica","Resta senza monete 20 volte.",20,() => conta("bancarotta")],
  ["punti","👑","Barone della serra","Accumula 250.000 punti in totale.",250000,() => Math.floor(PROG.punti)],
- ["orto","🏕️","Orto botanico abusivo","Compra tutte le 16 piante extra in una sola partita.",16,() => (S.extra || []).length],
+ ["orto","🏕️","Orto botanico abusivo","Compra tutte le piante extra in una sola partita.",Object.keys(NEGOZIO).length,() => (S.extra || []).length],
  ["mani","🛍️","Mani bucate","Compra 60 piante in totale.",60,() => conta("acquisti")],
- ["giungla","🦜","Giungla condominiale","26 piante vive insieme per 30 giorni di fila.",30,() => (S.extra || []).length === 16 ? S.serie : 0],
+ ["giungla","🦜","Giungla condominiale","Tutte le piante vive insieme per 30 giorni di fila.",30,() => (S.extra || []).length === Object.keys(NEGOZIO).length ? S.serie : 0],
  ["ficcanaso","👂","Ficcanaso","Assisti a 100 battibecchi tra piante.",100,() => conta("dialoghi")],
  ["orecchie","🌶️","Orecchie da lavare","Senti 400 frasi senza filtri.",400,() => conta("spinte")],
  ["tregua","🕊️","Tregua familiare","Suocera e coinquilina vive entrambe per 100 giorni.",100,() => Math.min(eta("sansevieria"), eta("monstera"))],
@@ -105,7 +106,7 @@ function guadagna(giorni){
   ids.forEach((id, i) => { if (oggiMissioni().lista.some(m => m.k === "eq" && m.id === id)) mTratto("eq:" + id, giorni, stati[i] === "equilibrio"); });
 }
 const numero = n => Math.floor(n).toLocaleString("it-IT");
-const voceAttuale = () => ({punti:Math.floor(S.punti), giorni:Math.floor(S.giorno) + 1, data:new Date().toLocaleDateString("it-IT")});
+const voceAttuale = () => ({punti:Math.floor(S.punti), giorni:Math.floor(S.giorno) + 1, piante:inSerra().length, data:new Date().toLocaleDateString("it-IT")});
 function archivia(){
   if (S.archiviata || Math.floor(S.punti) < 1) return;
   S.archiviata = true;

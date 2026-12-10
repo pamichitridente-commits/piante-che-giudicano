@@ -38,10 +38,10 @@ const ACCOUNT = (function(){
         const n = numeri(), codice = await SALVA.crea();
         const serra = () => Object.assign({}, n, {codice, nome: soprannome(), sospetti: S.sospetti || 0, aggiornato: db.serverTimestamp(), versione: 1});
         /* in classifica: soprannome, punti e avatar. Il server controlla che i punti siano quelli della serra */
-        const riga = conAvatar => Object.assign({nome: soprannome(), punti: n.punti, aggiornato: db.serverTimestamp()}, conAvatar ? {avatar: AVATAR.codice()} : {});
+        const riga = (conAvatar, conPiante = true) => Object.assign({nome: soprannome(), punti: n.punti, aggiornato: db.serverTimestamp()}, conAvatar ? {avatar: AVATAR.codice()} : {}, conPiante ? {piante: inSerra().length} : {});
         const prova = async righe => { const l = db.writeBatch(D); l.set(db.doc(D, "giocatori", utente.uid), serra()); if (righe) l.set(db.doc(D, "classifica", utente.uid), righe); await l.commit(); };
         /* se sul server ci sono ancora regole più vecchie, si scende di un gradino invece di perdere il salvataggio */
-        const tentativi = [() => prova(riga(true)), () => prova(riga(false)), () => prova(null)];
+        const tentativi = [() => prova(riga(true)), () => prova(riga(true, false)), () => prova(riga(false, false)), () => prova(null)];
         for (let t = 0; t < tentativi.length; t++) {
           try { await tentativi[t](); break; }
           catch (e) { if (e.code !== "permission-denied" || t === tentativi.length - 1) throw e; }

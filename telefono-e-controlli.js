@@ -299,7 +299,7 @@ const dlgTrofei = document.getElementById("trofei");
 document.getElementById("trofei-apri").addEventListener("click", () => {
   document.getElementById("trofei-conta").textContent = `${TROFEI.filter(t => PROG.trofei[t[0]]).length} su ${TROFEI.length} sbloccati`;
   document.getElementById("trofei-record").textContent = "Record senza lutti. " + ORDINE_RITMO.map(v => `${NOMI_RITMO[v]}: ${Math.floor(PROG.record[v])}`).join(" · ");
-  document.getElementById("trofei-lista").innerHTML = TROFEI.map(([id, ic, nome, desc, meta, val]) => `<li class="${PROG.trofei[id] ? "" : "chiuso"}"><span class="coppa" aria-hidden="true">${PROG.trofei[id] ? ic : "🔒"}</span><div><b>${nome}</b>${desc}<small>${PROG.trofei[id] ? "Sbloccato" : `${numero(Math.min(val() || 0, meta))} / ${numero(meta)}`}</small></div></li>`).join("");
+  document.getElementById("trofei-lista").innerHTML = TROFEI.map(([id, ic, nome, desc, meta, val]) => `<li class="${PROG.trofei[id] ? "" : "chiuso"}${id === "collezione" ? " super" : ""}"><span class="coppa" aria-hidden="true">${PROG.trofei[id] ? ic : "🔒"}</span><div><b>${nome}</b>${desc}<small>${PROG.trofei[id] ? "Sbloccato" : `${numero(Math.min(val() || 0, meta))} / ${numero(meta)}`}</small></div></li>`).join("");
   dlgTrofei.showModal(); dlgTrofei.scrollTop = 0;
 });
 document.getElementById("trofei-chiudi").addEventListener("click", () => dlgTrofei.close());
@@ -572,7 +572,7 @@ document.getElementById("classifica-apri").addEventListener("click", () => {
   const ora = S.archiviata ? null : Object.assign(voceAttuale(), {ora:true});
   const righe = PROG.classifica.concat(ora || []).sort((a, b) => b.punti - a.punti).slice(0, 10);
   document.getElementById("classifica-totale").textContent = `Punti accumulati in tutto: ${numero(PROG.punti)}`;
-  document.getElementById("classifica-lista").innerHTML = righe.map((r, i) => `<li><span>${i + 1}.</span><div><b>${numero(r.punti)} punti</b>${r.giorni} giorni · ${r.ora ? "partita in corso" : r.data}</div></li>`).join("");
+  document.getElementById("classifica-lista").innerHTML = righe.map((r, i) => `<li><span>${i + 1}.</span><div><b>${numero(r.punti)} punti</b>${r.giorni} giorni · 🌱 ${r.piante || 10} piante · ${r.ora ? "partita in corso" : r.data}</div></li>`).join("");
   dlgClassifica.showModal();
 });
 const dlgOnline = document.getElementById("online");
@@ -588,7 +588,7 @@ async function classificaOnline(){
   try {
     const righe = await ACCOUNT.classifica();
     nota.textContent = righe.length ? (ACCOUNT.dentro() ? "Punti accumulati in tutte le partite." : "Entra con l'account (Impostazioni → Account) per comparire anche tu.") : "Ancora nessuno in classifica: puoi essere il primo.";
-    lista.innerHTML = righe.map((r, i) => `<li class="${r.mio ? "mio" : ""}"><span>${i + 1}.</span>${(() => { const u = AVATAR.immagine(r.avatar || "") || AVATAR.immagine("pilea||||"); return u ? `<i class="avatar-mini" style="background-image:url('${u}')" aria-hidden="true"></i>` : `<i class="avatar-mini vuoto" aria-hidden="true">🌱</i>`; })()}<div><b>${String(r.nome || "Giardiniere").replace(/[<>&]/g, "")}${r.mio ? " (tu)" : ""}</b>${numero(r.punti || 0)} punti</div></li>`).join("");
+    lista.innerHTML = righe.map((r, i) => `<li class="${r.mio ? "mio" : ""}"><span>${i + 1}.</span>${(() => { const u = AVATAR.immagine(r.avatar || "") || AVATAR.immagine("pilea||||"); return u ? `<i class="avatar-mini" style="background-image:url('${u}')" aria-hidden="true"></i>` : `<i class="avatar-mini vuoto" aria-hidden="true">🌱</i>`; })()}<div><b>${String(r.nome || "Giardiniere").replace(/[<>&]/g, "")}${r.mio ? " (tu)" : ""}</b>${numero(r.punti || 0)} punti${r.piante ? ` <small>🌱 ${r.piante} ${r.piante === 1 ? "pianta" : "piante"}</small>` : ""}</div></li>`).join("");
   } catch (e) { nota.textContent = "Non riesco a caricare la classifica in questo momento."; }
 }
 document.getElementById("classifica-chiudi").addEventListener("click", () => dlgClassifica.close());
